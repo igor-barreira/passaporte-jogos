@@ -15,6 +15,15 @@ const COVERS: Record<string, string[]> = {
   "boggle-party": ["boggle party", "boggle"],
   "fibbage-4": ["fibbage 4", "fibbage"],
   impostores: ["impostores", "jackbox impostores"],
+  uno: ["uno"],
+  azul: ["azul"],
+  dixit: ["dixit"],
+  "flip-7": ["flip 7", "flip seven"],
+  "banco-imobiliario": ["banco imobiliário", "banco imobiliario", "monopoly"],
+  perfil: ["perfil", "perfil 7"],
+  detetive: ["detetive", "clue", "cluedo"],
+  war: ["war"],
+  "imagem-e-acao": ["imagem & ação", "imagem e ação", "imagem e acao", "imagem & acao"],
   baralho: ["jogos de baralho", "jogo de baralho", "baralho", "truco", "buraco", "cacheta", "pife", "pif paf", "rouba monte", "burro", "copas", "21", "blackjack", "poker", "tranca", "canastra"],
 };
 const INDEX = new Map<string, string>();
