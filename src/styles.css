@@ -1,22 +1,18 @@
 @import "tailwindcss";
 @import "@fontsource/bebas-neue/400.css";
 @import "@fontsource-variable/figtree/index.css";
-@import "@fontsource/silkscreen/400.css";
-
-/* Fonte pixelada dos títulos (a mesma do app original, Press Start 2P). Ela é muito
-   larga; o size-adjust deixa os títulos com a largura parecida com a de antes. */
-@font-face {
-  font-family: "Pixel Display";
-  src: url("../node_modules/@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2") format("woff2");
-  font-display: swap;
-  size-adjust: 50%;
-}
+/* Fontes pixel que o Igor mandou (pasta App/assets do app original).
+   Early GameBoy: só maiúsculas e sem acento, então fica nos números.
+   Press Start 2P: rótulos pequenos (eyebrows), selos e etiquetas. */
+@font-face { font-family: "Early GameBoy"; src: url("./fonts/early-gameboy.ttf") format("truetype"); font-display: swap; size-adjust: 64%; }
+@font-face { font-family: "Press Start 2P"; src: url("./fonts/press-start-2p.ttf") format("truetype"); font-display: swap; }
 
 /* Paleta tirada do passaporte impresso (capa azul, título pêssego, brasão). */
 @theme {
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Pixel Display", "Bebas Neue", "Figtree Variable", sans-serif;
-  --font-pixel: "Silkscreen", ui-monospace, monospace;
+  --font-display: "Bebas Neue", "Figtree Variable", sans-serif;
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+  --font-digits: "Early GameBoy", "Bebas Neue", ui-monospace, monospace;
   /* toque do app original (pixel art): borda de tinta e sombra dura deslocada */
   --pixel-shadow: 3px 3px 0 rgb(31 38 51 / 0.9);
   --pixel-border: rgb(31 38 51 / 0.9);
@@ -67,10 +63,12 @@
 }
 
 @layer components {
-  .display { font-family: var(--font-display); letter-spacing: 0; line-height: 1.15; }
-  /* caixa normal: as maiúsculas acentuadas da Press Start 2P saem pequenas (Í, Ú) */
-  .eyebrow { @apply text-[11px] uppercase tracking-[0.06em] text-muted; font-family: var(--font-pixel); }
+  .display { font-family: var(--font-display); letter-spacing: 0.02em; line-height: 0.95; }
+  /* números grandes (placar, contagens, %) na Early GameBoy (size-adjust 64%: ela é larga) */
+  .display.num { font-family: var(--font-digits); letter-spacing: 0; line-height: 1.1; }
+  .eyebrow { @apply text-[9px] uppercase tracking-[0.04em] text-muted leading-relaxed; font-family: var(--font-pixel); }
   .pixel { font-family: var(--font-pixel); }
+  .digits { font-family: var(--font-digits); letter-spacing: 0; }
   .pixel-box { border: 2px solid var(--pixel-border); box-shadow: var(--pixel-shadow); }
   .card { @apply bg-card rounded-xl; border: 2px solid var(--pixel-border); box-shadow: var(--pixel-shadow); }
   .input {

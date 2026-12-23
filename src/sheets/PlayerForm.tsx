@@ -25,7 +25,7 @@ export function PlayerForm({ id }: { id?: string }) {
       <div className="flex gap-2 items-center">
         {existing && !isMe && <ConfirmButton icon={<Trash2 size={17} />} label="Remover" confirmLabel="Remover da lista" onConfirm={() => { close(); actions.archivePlayer(p.id); }} />}
         <div className="flex-1" />
-        <button className="btn btn-primary px-6" disabled={!p.name.trim()} onClick={save}>Salvar</button>
+        <button className="btn btn-stamp px-6" disabled={!p.name.trim()} onClick={save}>Salvar</button>
       </div>
     }>
       <div className="flex flex-col items-center gap-5 pt-2">

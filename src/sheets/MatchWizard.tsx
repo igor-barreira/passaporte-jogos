@@ -136,7 +136,7 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
         {step === "resultado" && <button className="btn btn-outline whitespace-nowrap !px-4 shrink-0" disabled={!canNext} onClick={() => setStep("detalhes")}><Plus size={17} /> Detalhes</button>}
         {step === "resultado" && <button className="btn btn-stamp flex-1" disabled={!canNext} onClick={register}><Check size={18} /> Registrar</button>}
         {step === "detalhes" && <button className="btn btn-stamp flex-1" onClick={register}><Check size={18} /> Registrar</button>}
-        {(step === "jogo" || step === "jogadores") && <button className={cls("btn btn-primary px-6", idx > 0 && "flex-1")} disabled={!canNext} onClick={() => setStep(steps[idx + 1])}>Continuar</button>}
+        {(step === "jogo" || step === "jogadores") && <button className={cls("btn btn-stamp px-6", idx > 0 && "flex-1")} disabled={!canNext} onClick={() => setStep(steps[idx + 1])}>Continuar</button>}
       </div>
     }>
       {step === "resultado" && !canNext && <p className="sr-only" aria-live="polite">Toque em quem venceu para registrar</p>}
@@ -402,7 +402,7 @@ function Success({ matches, onClose, onView, showToast }: { matches: Match[]; on
         <div className="grid grid-cols-2 gap-2 w-full mt-6">
           <button className="btn btn-outline" onClick={async () => { try { await shareMatchCard(matches, st); } catch { showToast("Não deu para gerar a imagem", "warn"); } }}><Share2 size={18} /> Compartilhar</button>
           <button className="btn btn-outline" onClick={onView}><Eye size={18} /> Ver partida</button>
-          <button className="btn btn-primary col-span-2" onClick={onClose}>Concluir</button>
+          <button className="btn btn-stamp col-span-2" onClick={onClose}>Concluir</button>
           <button className="btn btn-ghost col-span-2 !min-h-11 text-muted" onClick={undo}>Desfazer registro</button>
         </div>
       </div>

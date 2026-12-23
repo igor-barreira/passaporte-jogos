@@ -45,7 +45,7 @@ export function SettingsScreen() {
             <div className="font-semibold">Trocar pelos dados do arquivo?</div>
             <div className="text-sm text-muted mt-0.5">O arquivo tem {plural(pending.matches.length, "partida", "partidas")}, {plural(pending.games.length, "jogo", "jogos")} e {plural(pending.players.length - 1, "jogador", "jogadores")}. Hoje você tem {plural(s.matches.length, "partida", "partidas")}. O estado atual fica guardado em "Voltar no tempo".</div>
             <div className="flex gap-2 mt-3">
-              <button className="btn btn-primary" onClick={() => { replace(pending, "Passaporte restaurado"); setPending(null); }}>Trocar</button>
+              <button className="btn btn-stamp" onClick={() => { replace(pending, "Passaporte restaurado"); setPending(null); }}>Trocar</button>
               <button className="btn btn-ghost" onClick={() => setPending(null)}>Cancelar</button>
             </div>
           </div>
@@ -116,7 +116,7 @@ function SyncCard() {
             <details className="text-sm text-muted mt-2"><summary className="cursor-pointer text-navy font-semibold min-h-11 flex items-center">Como funciona</summary><p className="mt-1">Os dados ficam num repositório privado do seu GitHub (ramo "dados"). O código de acesso fica só neste aparelho e só abre esse repositório. Sem internet o app continua funcionando e sincroniza quando a conexão volta.</p></details>
             <div className="flex gap-2 mt-3">
               <input className="input" placeholder="Link ou código de acesso" value={code} onChange={(e) => setCode(e.target.value)} />
-              <button className="btn btn-primary shrink-0" disabled={!code.trim()} onClick={() => { setToken(code); setCode(""); }}>Ligar</button>
+              <button className="btn btn-stamp shrink-0" disabled={!code.trim()} onClick={() => { setToken(code); setCode(""); }}>Ligar</button>
             </div>
           </>
         )}

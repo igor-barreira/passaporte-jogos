@@ -18,7 +18,7 @@ export function CollectionScreen({ tab }: { tab: "jogos" | "quero" }) {
   return (
     <div>
       <PageHeader eyebrow={`${plural(s.games.length, "jogo", "jogos")} · ${s.wishlist.length} na lista`} title="Coleção"
-        actions={<button className="btn btn-primary !px-3" onClick={() => (tab === "jogos" ? open({ kind: "gameForm" }) : document.getElementById("wish-add")?.click())}><Plus size={18} /><span className="hidden sm:inline">{tab === "jogos" ? "Jogo" : "Adicionar"}</span></button>} />
+        actions={<button className="btn btn-stamp !px-3" onClick={() => (tab === "jogos" ? open({ kind: "gameForm" }) : document.getElementById("wish-add")?.click())}><Plus size={18} /><span className="hidden sm:inline">{tab === "jogos" ? "Jogo" : "Adicionar"}</span></button>} />
       <div className="mb-4 max-w-sm">
         <Segmented value={tab} options={[["jogos", "Meus jogos"], ["quero", "Quero jogar"]]} onChange={(v) => go({ name: "colecao", tab: v }, true)} />
       </div>
@@ -125,7 +125,7 @@ function WishForm({ item, onClose }: { item: WishItem; onClose: () => void }) {
   const [w, setW] = useState(item);
   const save = () => { if (!w.name.trim()) return; actions.saveWish({ ...w, name: w.name.trim() }); onClose(); };
   return (
-    <Sheet title={item.name ? "Editar" : "Quero jogar"} onClose={onClose} footer={<button className="btn btn-primary w-full" disabled={!w.name.trim()} onClick={save}>Salvar</button>}>
+    <Sheet title={item.name ? "Editar" : "Quero jogar"} onClose={onClose} footer={<button className="btn btn-stamp w-full" disabled={!w.name.trim()} onClick={save}>Salvar</button>}>
       <Field label="Nome do jogo"><input autoFocus className="input" value={w.name} onChange={(e) => setW({ ...w, name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && save()} /></Field>
       <Field label="Vontade"><Segmented value={w.priority} options={[["alta", "Muita"], ["media", "Média"], ["baixa", "Talvez"]]} onChange={(v) => setW({ ...w, priority: v })} /></Field>
       <Field label="Observação"><textarea className="input" rows={2} value={w.notes} onChange={(e) => setW({ ...w, notes: e.target.value })} placeholder="Onde vi, quem indicou, preço…" /></Field>

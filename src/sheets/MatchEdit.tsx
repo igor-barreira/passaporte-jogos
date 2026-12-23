@@ -27,7 +27,7 @@ export function MatchEdit({ id }: { id: string }) {
         {!valid && <span className="text-sm text-stamp flex-1">{type === "competitivo" ? "Marque quem ficou em 1º" : "Escolha o resultado"}</span>}
         <div className="flex-1" />
         <button className="btn btn-ghost" onClick={close}>Cancelar</button>
-        <button className="btn btn-primary px-6" disabled={!valid} onClick={() => { actions.updateMatch({ ...m, type, outcome: type === "competitivo" ? undefined : m.outcome }); close(); }}>Salvar</button>
+        <button className="btn btn-stamp px-6" disabled={!valid} onClick={() => { actions.updateMatch({ ...m, type, outcome: type === "competitivo" ? undefined : m.outcome }); close(); }}>Salvar</button>
       </div>
     }>
       <Field label="Jogo">

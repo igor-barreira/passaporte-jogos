@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { builtinCover } from "../lib/covers";
+import { Cropper } from "./Cropper";
 import { X, Camera, Plus, Minus, ImagePlus, Loader2 } from "lucide-react";
 import { onPhotosChange, photosVersion, photoUrl, compressImage, putPhoto } from "../lib/db";
 import { toneFor, initials, cls, seedHash } from "../lib/util";
@@ -256,6 +257,7 @@ export function SinglePhoto({ id, onChange, shape = "circle", label = "Foto", si
   const url = usePhoto(id);
   const showToast = useStore((s) => s.showToast);
   const r = shape === "circle" ? "rounded-full" : "rounded-2xl";
+  const [raw, setRaw] = useState<Blob | null>(null);
   return (
     <div className="flex items-center gap-3">
       <button type="button" onClick={() => ref.current?.click()} className={cls("overflow-hidden border-2 border-dashed border-line bg-white text-muted flex flex-col items-center justify-center shrink-0", r)} style={{ width: size, height: size }}>
@@ -264,8 +266,13 @@ export function SinglePhoto({ id, onChange, shape = "circle", label = "Foto", si
       {id && <button type="button" className="text-sm text-muted underline" onClick={() => onChange(null)}>Remover</button>}
       <input ref={ref} type="file" accept="image/*" hidden onChange={async (e) => {
         const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
-        try { onChange(await putPhoto(await compressImage(f, 800))); } catch (err) { showToast((err as Error).message, "warn"); }
+        // reduz antes (fotos de celular são enormes) e abre o recorte
+        try { setRaw(await compressImage(f, 2000, 0.9)); } catch (err) { showToast((err as Error).message, "warn"); }
       }} />
+      {raw && <Cropper file={raw} shape={shape} onCancel={() => setRaw(null)} onDone={async (b) => {
+        setRaw(null);
+        try { onChange(await putPhoto(b)); } catch (err) { showToast((err as Error).message, "warn"); }
+      }} />}
     </div>
   );
 }

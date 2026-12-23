@@ -82,7 +82,7 @@ function AuthCard() {
           <input className="input" type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={mode === "criar" ? "new-password" : "current-password"} required minLength={6} />
         </Field>
         {err && <p className="text-sm text-stamp mb-3">{err}</p>}
-        <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Aguarde…" : mode === "criar" ? "Criar conta" : "Entrar"}</button>
+        <button className="btn btn-stamp w-full" disabled={busy}>{busy ? "Aguarde…" : mode === "criar" ? "Criar conta" : "Entrar"}</button>
         {mode === "entrar" && (
           <button type="button" className="btn btn-ghost w-full mt-1 text-muted" disabled={!email || busy} onClick={async () => { await cloud.resetPassword(email); setSent(true); }}>
             <KeyRound size={16} /> {sent ? "Enviamos um e-mail para trocar a senha" : "Esqueci a senha"}
@@ -105,7 +105,7 @@ function NoGroup() {
         <p className="text-sm text-muted mt-1">Você cria e manda o convite para quem joga com você.</p>
         <div className="flex gap-2 mt-3">
           <input className="input" placeholder="Nome da turma (ex.: Jogatina de sexta)" value={name} onChange={(e) => setName(e.target.value)} />
-          <button className="btn btn-primary shrink-0" disabled={busy || !name.trim()} onClick={() => cloud.createGroup(name)}>Criar</button>
+          <button className="btn btn-stamp shrink-0" disabled={busy || !name.trim()} onClick={() => cloud.createGroup(name)}>Criar</button>
         </div>
       </div>
       <div className="card p-5">

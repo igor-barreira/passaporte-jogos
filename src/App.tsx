@@ -115,10 +115,10 @@ function Sidebar({ route }: { route: Route }) {
       <button onClick={() => open({ kind: "wizard" })} className="btn btn-stamp mt-5 mb-4 w-full"><Plus size={18} /> Registrar partida</button>
       <button onClick={() => open({ kind: "search" })} className="flex items-center gap-3 rounded-xl px-3 min-h-10 text-white/70 hover:text-white hover:bg-white/6 mb-2"><Search size={18} strokeWidth={1.8} /> Buscar</button>
       <nav className="flex flex-col gap-0.5">{PRIMARY.map(item)}</nav>
-      <div className="text-[11px] uppercase tracking-[0.16em] text-white/70 mt-6 mb-2 px-3">Mais</div>
+      <div className="pixel text-[9px] uppercase tracking-[0.08em] text-white/70 mt-6 mb-2 px-3">Mais</div>
       <nav className="flex flex-col gap-0.5">{SECONDARY.map(item)}</nav>
       <div className="mt-auto pt-4"><div className="rounded-2xl bg-white/6 p-3">
-        <div className="text-[11px] uppercase tracking-[0.16em] text-white/75">Nível {level.index}</div>
+        <div className="pixel text-[9px] uppercase tracking-[0.06em] text-white/75 mb-1">Nível {level.index}</div>
         <div className="display text-xl text-peach">{level.name}</div>
         <div className="h-1.5 rounded-full bg-white/10 mt-2 overflow-hidden"><div className="h-full bg-peach-2 rounded-full" style={{ width: `${level.pct}%` }} /></div>
         <div className="text-xs text-white/75 mt-1.5 num">{overall.total} partidas registradas</div>

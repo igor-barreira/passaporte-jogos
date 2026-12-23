@@ -20,7 +20,7 @@ export function PlayersScreen() {
   return (
     <div>
       <PageHeader back={() => history.back()} eyebrow={`${list.length} pessoas`} title="Jogadores"
-        actions={<button className="btn btn-primary !px-3" onClick={() => open({ kind: "playerForm" })}><Plus size={18} /><span className="hidden sm:inline">Jogador</span></button>} />
+        actions={<button className="btn btn-stamp !px-3" onClick={() => open({ kind: "playerForm" })}><Plus size={18} /><span className="hidden sm:inline">Jogador</span></button>} />
       {!list.length ? <EmptyState title="Ninguém por aqui" text="Cadastre as pessoas com quem você joga para ver rivalidades e quem ganha mais." action={<button className="btn btn-primary" onClick={() => open({ kind: "playerForm" })}><Plus size={18} /> Adicionar jogador</button>} /> : (
         <div className="card divide-y divide-line">
           {list.map((p) => {

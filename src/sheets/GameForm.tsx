@@ -28,7 +28,7 @@ export function GameForm({ id, initialName }: { id?: string; initialName?: strin
 
   return (
     <Sheet full title={existing ? "Editar jogo" : "Novo jogo"} footer={
-      <div className="flex gap-2"><div className="flex-1" /><button className="btn btn-ghost" onClick={close}>Cancelar</button><button className="btn btn-primary px-6" disabled={!g.name.trim()} onClick={save}>Salvar</button></div>
+      <div className="flex gap-2"><div className="flex-1" /><button className="btn btn-ghost" onClick={close}>Cancelar</button><button className="btn btn-stamp px-6" disabled={!g.name.trim()} onClick={save}>Salvar</button></div>
     }>
       <div className="flex gap-4 items-start mb-4">
         <SinglePhoto id={g.cover} onChange={(cover) => set({ cover })} shape="square" label="Capa" size={104} />
