@@ -58,7 +58,7 @@ export default function App() {
     <div className="min-h-dvh md:flex">
       <Sidebar route={route} />
       <main className="flex-1 min-w-0 pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-10">
-        <div className={cls("mx-auto w-full px-4 md:px-8", ["inicio", "colecao", "estatisticas", "jogo"].includes(route.name) ? "max-w-5xl" : "max-w-3xl")}>
+        <div className="mx-auto w-full max-w-5xl px-4 md:px-8">
           <Screen route={route} />
         </div>
       </main>

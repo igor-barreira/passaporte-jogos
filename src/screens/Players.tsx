@@ -71,7 +71,7 @@ export function PlayerScreen({ id }: { id: string }) {
   const theirBest = h.games.filter((g) => g.total >= 2).sort((a, b) => b.them / b.total - a.them / a.total)[0];
   return (
     <div>
-      <PageHeader back={() => history.back()} eyebrow={p.archived ? "Removido da lista" : "Jogador"} title={p.name}
+      <PageHeader detail back={() => history.back()} eyebrow={p.archived ? "Removido da lista" : "Jogador"} title={p.name}
         actions={<button className="btn btn-ghost !px-2.5" onClick={() => open({ kind: "playerForm", id })} aria-label="Editar"><Pencil size={20} /></button>} />
 
       {/* placar do confronto */}

@@ -31,7 +31,7 @@ export function GameScreen({ id }: { id: string }) {
 
   return (
     <div>
-      <PageHeader back={() => (history.length > 1 ? history.back() : (location.hash = "#/colecao"))} eyebrow="Passaporte" title={game.name}
+      <PageHeader detail back={() => (history.length > 1 ? history.back() : (location.hash = "#/colecao"))} eyebrow="Passaporte" title={game.name}
         actions={<>
           <button className={cls("btn btn-ghost !px-2.5", game.favorite && "text-gold-ink")} onClick={() => actions.toggleFavorite(game.id)} aria-label="Favorito"><Star size={22} fill={game.favorite ? "currentColor" : "none"} /></button>
           <button className="btn btn-ghost !px-2.5" onClick={() => open({ kind: "gameForm", id: game.id })} aria-label="Editar"><Pencil size={20} /></button>

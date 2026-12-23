@@ -13,7 +13,7 @@ export function TurmaScreen({ standalone }: { standalone?: boolean }) {
   const title = c.phase === "on" ? c.groupName || "Turma" : "Turma";
   return (
     <div className={cls(standalone && "max-w-lg mx-auto px-4 pb-10")}>
-      <PageHeader back={standalone ? () => { location.hash = "#/"; } : () => history.back()} eyebrow="Jogar junto" title={title} />
+      <PageHeader detail={standalone} back={standalone ? () => { location.hash = "#/"; } : () => history.back()} eyebrow="Jogar junto" title={title} />
       {!c.configured ? <NotConfigured />
         : c.phase === "loading" ? <p className="text-muted py-10 text-center">Conectando…</p>
         : c.phase === "error" ? <ErrorCard />

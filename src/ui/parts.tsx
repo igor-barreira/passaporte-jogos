@@ -8,12 +8,15 @@ import { fmtDate, relativeDay } from "../lib/dates";
 import { cls } from "../lib/util";
 import { Avatar, AvatarStack, GameCover } from "./ui";
 
-export function PageHeader({ eyebrow, title, actions, back }: { eyebrow?: ReactNode; title: ReactNode; actions?: ReactNode; back?: () => void }) {
+/** Cabeçalho de todas as telas. No computador a seta de voltar não empurra o título
+    (a barra lateral já leva às seções); em telas de detalhe ela vira "Voltar" acima. */
+export function PageHeader({ eyebrow, title, actions, back, detail }: { eyebrow?: ReactNode; title: ReactNode; actions?: ReactNode; back?: () => void; detail?: boolean }) {
   const open = useStore((s) => s.open);
   return (
     <header className="pt-[max(1.25rem,env(safe-area-inset-top))] md:pt-8 pb-4 flex items-end gap-3">
-      {back && <button onClick={back} className="btn btn-ghost !px-2 -ml-2 self-center" aria-label="Voltar"><ChevronLeft size={26} /></button>}
+      {back && <button onClick={back} className="btn btn-ghost !px-2 -ml-2 self-center md:hidden" aria-label="Voltar"><ChevronLeft size={26} /></button>}
       <div className="flex-1 min-w-0">
+        {back && detail && <button onClick={back} className="hidden md:inline-flex items-center gap-1 -ml-1 mb-2 text-sm font-semibold text-muted hover:text-ink"><ChevronLeft size={16} /> Voltar</button>}
         {eyebrow && <div className="eyebrow mb-1">{eyebrow}</div>}
         <h1 className="display text-[34px] md:text-5xl text-navy-ink min-w-0 break-words">{title}</h1>
       </div>
