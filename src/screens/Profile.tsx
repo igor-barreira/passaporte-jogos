@@ -1,0 +1,61 @@
+import { plural } from "../lib/util";
+import { BarChart3, Award, Users, Bookmark, Settings, ChevronRight, Pencil } from "lucide-react";
+import { useStore } from "../store/store";
+import { useDerived } from "../store/derived";
+import { PageHeader } from "../ui/parts";
+import { Avatar, Stamp, Bar } from "../ui/ui";
+import { AchIconView } from "../ui/icons";
+import { hIndex } from "../lib/stats";
+import { fmtMinutes } from "../lib/dates";
+
+export function ProfileScreen() {
+  const s = useStore((x) => x.s);
+  const open = useStore((x) => x.open);
+  const d = useDerived();
+  const unlocked = d.achievements.filter((a) => a.unlocked).sort((a, b) => ((b.unlockedOn ?? "") > (a.unlockedOn ?? "") ? 1 : -1));
+  const links = [
+    { href: "#/estatisticas", icon: BarChart3, label: "Estatísticas", sub: `${d.overall.winRate}% de vitórias · H-index ${hIndex(s.matches)}` },
+    { href: "#/conquistas", icon: Award, label: "Conquistas", sub: `${unlocked.length} de ${d.achievements.length}` },
+    { href: "#/jogadores", icon: Users, label: "Jogadores", sub: `${d.others.length} amigo${d.others.length === 1 ? "" : "s"}` },
+    { href: "#/colecao/quero", icon: Bookmark, label: "Quero jogar", sub: `${s.wishlist.length} na lista` },
+    { href: "#/config", icon: Settings, label: "Configurações", sub: "Backup, sincronização, instalar" },
+  ];
+  return (
+    <div>
+      <PageHeader eyebrow="Titular do passaporte" title="Perfil" />
+      <div className="card p-5 flex items-center gap-4">
+        <button onClick={() => open({ kind: "playerForm", id: "me" })} className="relative shrink-0" aria-label="Editar perfil">
+          <Avatar player={d.me} size={84} />
+          <span className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center ring-4 ring-card"><Pencil size={14} /></span>
+        </button>
+        <div className="flex-1 min-w-0">
+          <div className="display text-4xl text-navy-ink truncate">{d.me.name}</div>
+          <div className="text-sm text-muted">Nível {d.level.index} · {d.level.name}</div>
+          <div className="mt-2"><Bar value={d.level.pct} tone="gold" /></div>
+          <div className="text-xs text-muted mt-1 num">{plural(d.overall.total, "partida", "partidas")} · {plural(d.overall.distinctGames, "jogo", "jogos")} · {fmtMinutes(d.overall.minutes)}</div>
+        </div>
+      </div>
+
+      {unlocked.length > 0 && (
+        <div className="scroll-x -mx-4 px-4 flex gap-3 mt-5 pb-1">
+          {unlocked.slice(0, 8).map((a) => (
+            <a key={a.id} href="#/conquistas" className="shrink-0 flex flex-col items-center w-[88px] text-center">
+              <Stamp size={78} tone="gold" seed={a.id} top={a.name.toUpperCase()} center={<AchIconView name={a.icon} size={26} />} />
+              <span className="text-[11px] text-muted mt-1 leading-tight">{a.name}</span>
+            </a>
+          ))}
+        </div>
+      )}
+
+      <div className="card divide-y divide-line mt-5">
+        {links.map((l) => (
+          <a key={l.href} href={l.href} className="flex items-center gap-4 px-4 py-3.5 hover:bg-paper-2/50">
+            <span className="w-10 h-10 rounded-xl bg-paper-2 text-navy flex items-center justify-center shrink-0"><l.icon size={20} strokeWidth={1.8} /></span>
+            <div className="flex-1 min-w-0"><div className="font-semibold">{l.label}</div><div className="text-sm text-muted truncate">{l.sub}</div></div>
+            <ChevronRight size={20} className="text-faint" />
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,108 @@
+@import "tailwindcss";
+@import "@fontsource/bebas-neue/400.css";
+@import "@fontsource-variable/figtree/index.css";
+
+/* Paleta tirada do passaporte impresso (capa azul, título pêssego, brasão). */
+@theme {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bebas Neue", "Figtree Variable", sans-serif;
+
+  --color-paper: #f6efe6;
+  --color-paper-2: #efe5d8;
+  --color-card: #fffbf6;
+  --color-line: #e5d8c7;
+  --color-ink: #1f2633;
+  --color-muted: #5a5e68;
+  --color-faint: #8c8c95;
+  --color-navy: #3c5a7f;
+  --color-navy-deep: #26405f;
+  --color-navy-ink: #1a2c44;
+  --color-peach: #f9dac0;
+  --color-peach-2: #f2c48d;
+  --color-stamp: #b03f28;
+  --color-leaf: #56732f;
+  --color-gold: #c98318;
+  --color-gold-ink: #9a600c;
+  --color-leather: #aa7843;
+  --color-rust: #7a4022;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; background: var(--color-navy-deep); }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Textura leve de papel */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  #root { position: relative; z-index: 1; }
+  button, a, [role="button"] { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--color-navy); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--color-peach); }
+  input, select, textarea { font-size: 16px; } /* evita o zoom do iPhone */
+  .num { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  .display { font-family: var(--font-display); letter-spacing: 0.02em; line-height: 0.95; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-muted; }
+  .card { @apply bg-card rounded-2xl border border-line; box-shadow: 0 1px 0 rgba(60, 40, 20, 0.04), 0 8px 24px -16px rgba(40, 30, 20, 0.25); }
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-ink placeholder:text-faint;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input:focus { outline: none; border-color: var(--color-navy); box-shadow: 0 0 0 3px rgb(60 90 127 / 0.15); }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 min-h-11 font-semibold text-[15px] select-none;
+    transition: transform 0.12s var(--ease-out), background-color 0.15s, opacity 0.15s;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; }
+  .btn-primary { @apply bg-navy text-white; }
+  .btn-primary:hover:not(:disabled) { background: var(--color-navy-deep); }
+  .btn-stamp { @apply bg-stamp text-white; }
+  .btn-ghost { @apply bg-transparent text-ink; }
+  .btn-ghost:hover { background: rgb(0 0 0 / 0.04); }
+  .btn-soft { @apply bg-paper-2 text-ink; }
+  .btn-outline { @apply border border-line bg-card text-ink; }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3.5 min-h-10 text-sm text-ink select-none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .chip[aria-pressed="true"] { @apply bg-navy border-navy text-white; }
+  .perforation { background-image: radial-gradient(circle, var(--color-line) 1.2px, transparent 1.5px); background-size: 10px 4px; background-repeat: repeat-x; height: 4px; }
+  .scroll-x { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .scroll-x::-webkit-scrollbar { display: none; }
+}
+
+/* ------------------------------ animações ------------------------------ */
+@keyframes stamp-slam {
+  0% { transform: translateY(-40px) scale(1.9) rotate(var(--r, -8deg)); opacity: 0; }
+  55% { transform: translateY(0) scale(0.94) rotate(var(--r, -8deg)); opacity: 1; }
+  70% { transform: scale(1.03) rotate(var(--r, -8deg)); }
+  100% { transform: scale(1) rotate(var(--r, -8deg)); opacity: 1; }
+}
+@keyframes ink-ring { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(1.8); opacity: 0; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+.anim-slam { animation: stamp-slam 0.55s var(--ease-out) both; }
+.anim-ink { animation: ink-ring 0.7s var(--ease-out) 0.28s both; }
+.anim-sheet { animation: sheet-up 0.32s var(--ease-out) both; }
+.anim-fade { animation: fade-in 0.2s ease both; }
+.anim-pop { animation: pop-in 0.28s var(--ease-out) both; }
+.anim-toast { animation: toast-in 0.22s var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
