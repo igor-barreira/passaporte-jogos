@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowLeft, Check, Plus, X, Upload, Search, UsersRound } from "lucide-react";
 import { useStore, actions } from "../store/store";
 import { GAME_PRESETS } from "../lib/presets";
@@ -46,9 +46,17 @@ export function Onboarding() {
     actions.finishOnboarding(name, photo, games, players);
   };
 
+  // capa: a tela fica travada (sem rolagem e sem faixa clara embaixo no iPhone)
+  useEffect(() => {
+    if (step !== 0) return;
+    const html = document.documentElement;
+    html.classList.add("lock-cover");
+    return () => html.classList.remove("lock-cover");
+  }, [step]);
+
   if (step === 0) {
     return (
-      <div className="h-dvh min-h-[520px] overflow-hidden bg-navy text-peach flex flex-col items-center justify-center px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center">
+      <div className="fixed inset-0 overflow-hidden bg-navy text-peach flex flex-col items-center justify-center px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center">
         <div className="text-[12px] sm:text-[13px] tracking-[0.2em] uppercase text-peach/85">Registro de jogos e partidas</div>
         <h1 className="display leading-[0.9] mt-1.5 uppercase whitespace-nowrap text-[clamp(48px,min(18vw,16dvh),110px)]"><span id="t1" className="block text-[0.8em]">Passaporte</span><span id="t2" className="block">de jogos</span></h1>
         <div className="flex-[0_1_340px] min-h-[110px] mt-4 flex justify-center"><img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="h-full w-auto max-w-[340px] object-contain anim-pop" /></div>
