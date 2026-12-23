@@ -58,6 +58,7 @@ export function Onboarding() {
         <div className="w-full max-w-sm flex flex-col gap-3">
           <button className="btn w-full bg-peach text-navy-ink min-h-13 text-base" onClick={() => setStep(1)}>Abrir meu passaporte <ArrowRight size={18} /></button>
           <button className="btn w-full text-peach/90 border border-peach/30" onClick={() => fileRef.current?.click()}><Upload size={17} /> Já tenho um backup</button>
+          <a href="#/turma" className="text-sm text-peach/90 underline underline-offset-4 min-h-11 flex items-center justify-center">Entrar na minha conta / turma</a>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
             try { replace(await readBackup(f, s), "Passaporte restaurado"); } catch (err) { showToast((err as Error).message, "warn"); }

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Home, Library, NotebookPen, CircleUser, Plus, Users, BarChart3, Award, Bookmark, Settings, Search, Undo2, CloudOff } from "lucide-react";
+import { UsersRound, Home, Library, NotebookPen, CircleUser, Plus, Users, BarChart3, Award, Bookmark, Settings, Search, Undo2, CloudOff } from "lucide-react";
 import { useStore } from "./store/store";
 import { useRoute, href, type Route } from "./store/router";
 import { useDerived } from "./store/derived";
@@ -15,6 +15,7 @@ import { PlayersScreen, PlayerScreen } from "./screens/Players";
 import { StatsScreen } from "./screens/Stats";
 import { AchievementsScreen } from "./screens/Achievements";
 import { SettingsScreen } from "./screens/Settings";
+import { TurmaScreen } from "./screens/Turma";
 import { MatchWizard } from "./sheets/MatchWizard";
 import { MatchDetail, BatchDetail } from "./sheets/MatchDetail";
 import { MatchEdit } from "./sheets/MatchEdit";
@@ -29,6 +30,7 @@ const PRIMARY: { r: Route; label: string; icon: typeof Home }[] = [
   { r: { name: "perfil" }, label: "Perfil", icon: CircleUser },
 ];
 const SECONDARY: { r: Route; label: string; icon: typeof Home }[] = [
+  { r: { name: "turma" }, label: "Turma", icon: UsersRound },
   { r: { name: "jogadores" }, label: "Jogadores", icon: Users },
   { r: { name: "estatisticas" }, label: "Estatísticas", icon: BarChart3 },
   { r: { name: "conquistas" }, label: "Conquistas", icon: Award },
@@ -51,7 +53,7 @@ export default function App() {
   useEffect(() => { document.querySelector("main")?.scrollTo?.(0, 0); window.scrollTo(0, 0); }, [route.name, (route as { id?: string }).id]);
 
   if (!ready) return <Splash />;
-  if (!onboardingDone) return <><Onboarding /><ToastHost /></>;
+  if (!onboardingDone) return <>{route.name === "turma" ? <TurmaScreen standalone /> : <Onboarding />}<ToastHost /></>;
   return (
     <div className="min-h-dvh md:flex">
       <Sidebar route={route} />
@@ -79,6 +81,7 @@ function Screen({ route }: { route: Route }) {
     case "estatisticas": return <StatsScreen />;
     case "conquistas": return <AchievementsScreen />;
     case "config": return <SettingsScreen />;
+    case "turma": return <TurmaScreen />;
   }
 }
 

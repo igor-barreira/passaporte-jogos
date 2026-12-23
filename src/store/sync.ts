@@ -5,6 +5,7 @@ import { getPhotoBlob, putPhoto, hasPhotoStored, blobToDataUrl } from "../lib/db
 import { mergeStates } from "../lib/merge";
 import { normalizeState, maxU } from "../lib/normalize";
 import { observe } from "../lib/clock";
+import { cloudActive } from "../cloud/cloud";
 
 /* Sincronização entre aparelhos pelo GitHub (mesmo esquema do App de Receitas).
    O estado vai para o ramo `dados` do repositório de dados, em dados/estado.json, e as
@@ -141,7 +142,7 @@ async function syncPhotos(s: State) {
 
 export async function syncNow() {
   const st = useSync.getState();
-  if (!st.on || !useStore.getState().ready) return;
+  if (!st.on || !useStore.getState().ready || cloudActive()) return; // com a turma ligada, quem sincroniza é ela
   if (st.busy) { again = true; return; }
   useSync.setState({ busy: true }); again = false;
   let done = false;

@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 export type Route =
   | { name: "inicio" } | { name: "colecao"; tab?: "jogos" | "quero" } | { name: "jogo"; id: string }
   | { name: "diario" } | { name: "perfil" } | { name: "jogadores" } | { name: "jogador"; id: string }
-  | { name: "estatisticas" } | { name: "conquistas" } | { name: "config" };
+  | { name: "estatisticas" } | { name: "conquistas" } | { name: "config" } | { name: "turma" };
 
 export function parse(hash: string): Route {
   const [, a, b] = hash.replace(/^#/, "").split("/");
@@ -20,6 +20,7 @@ export function parse(hash: string): Route {
     case "estatisticas": return { name: "estatisticas" };
     case "conquistas": return { name: "conquistas" };
     case "config": return { name: "config" };
+    case "turma": case "entrar": return { name: "turma" };
     default: return { name: "inicio" };
   }
 }

@@ -1,0 +1,102 @@
+import { create } from "zustand";
+import { cloudConfig } from "./config";
+
+/* Estado leve da "turma" (contas + grupo de até ~30 pessoas). O Firebase só é
+   carregado (import dinâmico) quando a pessoa usa a turma: quem joga sozinho
+   continua com o app leve e 100% offline. */
+
+export type CloudPhase = "off" | "loading" | "signedOut" | "noGroup" | "claim" | "on" | "error";
+
+export interface CloudPerson { pid: string; name: string; photo?: string | null; uid?: string | null }
+export interface FeedItem {
+  id: string; game: string; date: string; type: string; outcome?: string; by?: string; byName?: string; createdAt: string;
+  people: { pid: string; name: string; position?: number | null; score?: number | null }[];
+}
+
+interface CloudState {
+  configured: boolean;
+  phase: CloudPhase;
+  uid: string | null;
+  email: string | null;
+  groupId: string | null;
+  groupName: string;
+  myPid: string | null;
+  people: CloudPerson[];
+  feed: FeedItem[];
+  /** pessoas sem conta que a nova conta pode "assumir" */
+  claimable: CloudPerson[];
+  err: string;
+  busy: boolean;
+}
+
+export const useCloud = create<CloudState>(() => ({
+  configured: !!cloudConfig(), phase: cloudConfig() ? "loading" : "off", uid: null, email: null, groupId: null, groupName: "",
+  myPid: null, people: [], feed: [], claimable: [], err: "", busy: false,
+}));
+
+const LS_ACTIVE = "pj-cloud", LS_INVITE = "pj-invite";
+export const cloudActive = () => useCloud.getState().phase === "on";
+
+type Engine = typeof import("./engine");
+let engine: Promise<Engine> | null = null;
+const eng = () => (engine ??= import("./engine"));
+
+/** Liga o motor se a pessoa já usou a turma neste aparelho, ou se chegou por convite. */
+export function cloudBoot() {
+  if (!cloudConfig()) return;
+  const m = location.hash.match(/^#\/entrar\/([\w-]+)/);
+  if (m) { localStorage.setItem(LS_INVITE, m[1]); history.replaceState(null, "", location.pathname + location.search + "#/turma"); }
+  if (localStorage.getItem(LS_ACTIVE) || localStorage.getItem(LS_INVITE)) startCloud();
+  else useCloud.setState({ phase: "signedOut" });
+}
+export const pendingInvite = () => localStorage.getItem(LS_INVITE);
+export const clearInvite = () => localStorage.removeItem(LS_INVITE);
+export const markActive = (on: boolean) => (on ? localStorage.setItem(LS_ACTIVE, "1") : localStorage.removeItem(LS_ACTIVE));
+
+export async function startCloud() {
+  if (!cloudConfig()) return;
+  useCloud.setState({ phase: "loading" });
+  try { (await eng()).start(); } catch (e) { useCloud.setState({ phase: "error", err: (e as Error).message }); }
+}
+
+const run = async <T,>(fn: (e: Engine) => Promise<T>): Promise<T | undefined> => {
+  useCloud.setState({ busy: true, err: "" });
+  try { const e = await eng(); e.start(); return await fn(e); }
+  catch (e) { useCloud.setState({ err: friendly(e) }); return undefined; }
+  finally { useCloud.setState({ busy: false }); }
+};
+
+export const cloud = {
+  signUp: (name: string, email: string, pass: string) => run((e) => e.signUp(name, email, pass)),
+  signIn: (email: string, pass: string) => run((e) => e.signIn(email, pass)),
+  resetPassword: (email: string) => run((e) => e.resetPassword(email)),
+  signOut: () => run((e) => e.signOutAll()),
+  createGroup: (name: string) => run((e) => e.createGroup(name)),
+  joinGroup: (gidOrLink: string) => run((e) => e.joinGroup(gidOrLink)),
+  claim: (pid: string | null) => run((e) => e.claim(pid)),
+  renameGroup: (name: string) => run((e) => e.renameGroup(name)),
+  flush: () => run((e) => e.flushNow()),
+};
+
+export const inviteLink = () => {
+  const g = useCloud.getState().groupId;
+  return g ? `${location.origin}${location.pathname}#/entrar/${g}` : "";
+};
+
+function friendly(e: unknown): string {
+  const code = (e as { code?: string })?.code || "";
+  const map: Record<string, string> = {
+    "auth/invalid-email": "E-mail inválido.",
+    "auth/missing-password": "Digite a senha.",
+    "auth/weak-password": "A senha precisa de pelo menos 6 caracteres.",
+    "auth/email-already-in-use": "Já existe uma conta com esse e-mail. Use Entrar.",
+    "auth/invalid-credential": "E-mail ou senha errados.",
+    "auth/wrong-password": "E-mail ou senha errados.",
+    "auth/user-not-found": "Não há conta com esse e-mail.",
+    "auth/too-many-requests": "Muitas tentativas. Espere um pouco e tente de novo.",
+    "auth/network-request-failed": "Sem internet agora.",
+    "permission-denied": "Sem permissão (o convite pode estar errado).",
+    "not-found": "Turma não encontrada. Confira o link do convite.",
+  };
+  return map[code] || (e as Error)?.message || "Algo deu errado.";
+}

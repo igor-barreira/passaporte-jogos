@@ -48,12 +48,21 @@ const loading = new Set<string>();
 export const photoUrl = (id?: string | null) => {
   if (!id) return undefined;
   const u = urls.get(id);
-  if (!u && !loading.has(id) && (stored.has(id) || !indexed)) {
+  if (!u && !loading.has(id) && !missing.has(id)) {
     loading.add(id);
-    get<Blob>("ph:" + id, store).then((b) => { if (b && !urls.has(id)) { urls.set(id, URL.createObjectURL(b)); stored.add(id); emit(); } }).catch(() => {}).finally(() => loading.delete(id));
+    (async () => {
+      let b = stored.has(id) || !indexed ? await get<Blob>("ph:" + id, store).catch(() => undefined) : undefined;
+      if (!b && remoteLoader) b = (await remoteLoader(id).catch(() => null)) ?? undefined; // foto de outro aparelho/pessoa
+      if (b && !urls.has(id)) { urls.set(id, URL.createObjectURL(b)); stored.add(id); emit(); }
+      else if (!b) missing.add(id);
+    })().finally(() => loading.delete(id));
   }
   return u;
 };
+const missing = new Set<string>();
+let remoteLoader: ((id: string) => Promise<Blob | null>) | null = null;
+/** A turma registra aqui como buscar fotos que não estão no aparelho. */
+export function setRemotePhotoLoader(fn: (id: string) => Promise<Blob | null>) { remoteLoader = fn; missing.clear(); emit(); }
 /** Igual a photoUrl, mas espera a foto carregar (para desenhar no canvas). */
 export async function photoUrlAsync(id?: string | null) {
   if (!id) return undefined;

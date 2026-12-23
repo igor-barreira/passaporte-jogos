@@ -1,3 +1,4 @@
+import { useCloud } from "../cloud/cloud";
 import { useState } from "react";
 import { MapPin, Clock, Calendar, Share2, RotateCcw, Pencil, Trash2, Layers, Star, X } from "lucide-react";
 import { useStore, actions } from "../store/store";
@@ -56,7 +57,7 @@ export function MatchDetail({ id }: { id: string }) {
             <span className="flex items-center gap-1"><Clock size={14} /> {fmtMinutes(m.duration || g?.duration)}{!m.duration && " (média)"}</span>
             {mode && <span className="flex items-center gap-1"><Layers size={14} /> {mode.name}</span>}
           </div>
-          {n > 0 && <div className="text-xs text-faint mt-1 num">Carimbo nº {n} de {g?.name}</div>}
+          {n > 0 && <div className="text-xs text-muted mt-1 num">Carimbo nº {n} de {g?.name}{m.byName && m.by !== useCloud.getState().uid ? ` · registrada por ${m.byName}` : ""}</div>}
         </div>
       </div>
 

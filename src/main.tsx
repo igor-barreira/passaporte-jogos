@@ -5,9 +5,10 @@ import App from "./App";
 import { ErrorBoundary } from "./ErrorScreen";
 import { useStore } from "./store/store";
 import { initSync, syncNow } from "./store/sync";
+import { cloudBoot } from "./cloud/cloud";
 
 initSync();
-useStore.getState().init().then(() => syncNow());
+useStore.getState().init().then(() => { cloudBoot(); syncNow(); });
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

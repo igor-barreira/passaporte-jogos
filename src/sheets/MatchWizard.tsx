@@ -10,6 +10,7 @@ import { byDateDesc, ME } from "../lib/stats";
 import { MILESTONES } from "../lib/achievements";
 import type { Match, Participant, ResultType, Player } from "../lib/types";
 import { shareMatchCard } from "../lib/shareCard";
+import { useCloud } from "../cloud/cloud";
 
 type Step = "jogo" | "jogadores" | "resultado" | "detalhes";
 
@@ -47,6 +48,15 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
   const [done, setDone] = useState<Match[] | null>(null);
 
   const game = d.gameById.get(gameId);
+  const myUid = useCloud((c) => c.uid);
+  const [dupeOk, setDupeOk] = useState<string | null>(null);
+  // turma: alguém já registrou esta partida (mesmo jogo, mesmo dia, mesma turma)?
+  const dupe = useMemo(() => {
+    if (!gameId || replay) return null;
+    const need = Math.min(2, players.length);
+    return s.matches.filter((m) => m.gameId === gameId && m.date === date && m.by && m.by !== myUid
+      && m.participants.filter((p) => players.includes(p.playerId)).length >= need).sort(byDateDesc)[0] ?? null;
+  }, [s.matches, gameId, date, players, myUid, replay]);
   const solo = players.length === 1;
   const effType: ResultType = solo ? "solo" : type;
   const steps: Step[] = ["jogo", "jogadores", "resultado", "detalhes"];
@@ -81,7 +91,9 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
     : step === "resultado" ? (batch ? batchTotal > 0 : effType === "competitivo" ? (full ? players.some((p) => Number(rank[p]?.position) === 1) : !!winner) : !!outcome) : true;
 
   const build = (): Match[] => {
-    const base = { gameId, modeId, location: location.trim(), expansionIds, tags: [] as string[], createdAt: new Date().toISOString(), u: 0 };
+    const cl = useCloud.getState();
+    const base = { gameId, modeId, location: location.trim(), expansionIds, tags: [] as string[], createdAt: new Date().toISOString(), u: 0,
+      ...(cl.phase === "on" && cl.uid ? { by: cl.uid, byName: d.me.name } : {}) };
     if (batch) {
       const batchId = uid("batch"); const out: Match[] = [];
       const mk = (participants: Participant[], extra: Partial<Match> = {}): Match => ({ ...base, id: uid("match"), date, type: effType, participants, photos: [], notes: "", batchId, duration: null, ...extra });
@@ -140,6 +152,16 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
         </div>
       </div>
 
+      {dupe && dupeOk !== dupe.id && step !== "jogo" && (
+        <div className="mb-4 rounded-2xl border border-gold/40 bg-gold/10 p-3.5 anim-pop" role="status">
+          <div className="font-semibold text-ink">{dupe.byName || "Alguém da turma"} já registrou esta partida</div>
+          <p className="text-sm text-muted mt-0.5">{game?.name} · {fmtDate(dupe.date)} · com {dupe.participants.map((p) => (p.playerId === ME ? "você" : d.playerById.get(p.playerId)?.name ?? "?")).join(", ")}. Ela já está no seu passaporte, não precisa registrar de novo.</p>
+          <div className="flex gap-2 mt-2.5">
+            <button className="btn btn-primary !min-h-10" onClick={() => { close(); setTimeout(() => open({ kind: "match", id: dupe.id }), 50); }}>Ver a partida</button>
+            <button className="btn btn-ghost !min-h-10" onClick={() => setDupeOk(dupe.id)}>É outra partida</button>
+          </div>
+        </div>
+      )}
       {step === "jogo" && (
         <div>
           <div className="relative mb-3">

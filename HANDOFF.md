@@ -68,3 +68,20 @@ Curtidas, comentários e visibilidade (o "social" simulado do app antigo), os em
 - Página do jogador com rótulo claro, ações da partida com texto, boas-vindas com "Passaporte de jogos" em destaque, largura máxima no PC e textos da sync sem jargão.
 
 **Ficou para depois:** compactar os tombstones antigos de `del` e migração por versão de schema (hoje o `normalizeState` cobre).
+
+## Turma: várias pessoas (23/12/2026)
+A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própria conta (e-mail e senha) e pode usá-la no celular e no computador.
+- **Infra:** Firebase (Auth com e-mail/senha + Firestore). O código fica em `src/cloud/`: `cloud.ts` é leve, e `engine.ts` é carregado só quando a turma é usada (chunk separado de ~190 KB gz). As regras estão em `firestore.rules`.
+- **Dados:** `usuarios/{uid}` (+ `privado/estado` com coleção, desejos, categorias e quem a pessoa escondeu) e `grupos/{gid}` com `pessoas`, `partidas` e `fotos`. A partida guarda o jogo pelo NOME, porque cada pessoa tem a própria coleção; jogo desconhecido vira "joguei" (id `g_<slug>`).
+- **Pessoas:** cada pessoa da turma tem um `pid`. A da própria conta vira `"me"` no aparelho. Quem não tem o app é uma pessoa sem `uid`. Ao entrar pelo convite (`#/entrar/<gid>`), a pessoa pode assumir o próprio nome, se já foi marcada antes.
+- **Duplicada:** se alguém da turma já registrou o mesmo jogo, no mesmo dia e com as mesmas pessoas, o assistente avisa e oferece "Ver a partida".
+- **Exclusão:** feita com `apagado: true` (+ `u`), que vale para todos. Com a turma ligada, a sync do GitHub fica desligada.
+- **Ativar:** colar o `firebaseConfig` em `src/cloud/config.ts` (`FIREBASE_CONFIG`) e publicar as regras de `firestore.rules`.
+- **Testar local:** subir o emulador (`firebase emulators:start --only auth,firestore --project demo-passaporte`, que pede Java 21) e abrir com `?emu=1`.
+- **Testado no emulador (Playwright):**
+  - O Igor cria a turma e marca Luísa e Pedro sem app. O Igor no PC vê tudo.
+  - A Luísa entra pelo convite, assume o nome e recebe a partida; ao tentar registrar a mesma, recebe o aviso.
+  - A partida que a Luísa registra aparece para o Igor, e a exclusão do Igor some para a Luísa.
+  - O Pedro entra depois e recebe as partidas dele.
+  - Quem é de fora da turma recebe 403 em tudo, e um membro não lê o espaço privado do outro.
+  - Carga: 10 contas, 15 pessoas e 300 partidas abrem em 0,4 s.

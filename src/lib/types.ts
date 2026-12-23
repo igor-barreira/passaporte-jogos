@@ -66,6 +66,9 @@ export interface Match {
   /** minutos reais, se informados (senão vale a duração média do jogo) */
   duration?: number | null;
   createdAt: string; // ISO
+  /** turma: quem registrou (uid da conta) e o nome dela */
+  by?: string;
+  byName?: string;
   u: number;
 }
 
@@ -85,6 +88,8 @@ export interface State {
   /** quando cada categoria foi criada (a exclusão fica em del["cat:nome"]) */
   catU?: Record<string, number>;
   onboardingDone: boolean;
+  /** turma: pessoas que esta conta escondeu da própria lista (id -> horário) */
+  hidden?: Record<string, number>;
   /** exclusões para a sincronização: "colecao:id" -> horário */
   del: Record<string, number>;
 }
