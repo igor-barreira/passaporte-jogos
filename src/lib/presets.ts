@@ -23,3 +23,15 @@ export const GAME_PRESETS: Preset[] = [
   { name: "War", minPlayers: 2, maxPlayers: 6, duration: 60, categories: ["Estratégia"] },
   { name: "Imagem & Ação", minPlayers: 4, maxPlayers: 20, duration: 30, categories: ["Party game", "Social"] },
 ];
+
+/** Todos os jogos que já vêm no app. Os que a pessoa não tem aparecem apagados na coleção. */
+export const GAME_CATALOG: Preset[] = [
+  ...GAME_PRESETS,
+  { name: "Quiplash 3", minPlayers: 3, maxPlayers: 8, duration: 20, categories: ["Party game", "Social"] },
+  { name: "Drawful 2", minPlayers: 3, maxPlayers: 8, duration: 20, categories: ["Party game", "Social"] },
+  { name: "Fibbage 4", minPlayers: 2, maxPlayers: 8, duration: 20, categories: ["Party game", "Social"] },
+  { name: "Impostores", minPlayers: 3, maxPlayers: 8, duration: 20, categories: ["Party game", "Dedução"] },
+  { name: "Boggle Party", minPlayers: 1, maxPlayers: 8, duration: 15, categories: ["Party game"] },
+  { name: "LEGO Party", minPlayers: 1, maxPlayers: 4, duration: 30, categories: ["Party game", "Família"] },
+  { name: "Jogos de baralho", minPlayers: 2, maxPlayers: 8, duration: 20, categories: ["Cartas"] },
+];

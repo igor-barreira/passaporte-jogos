@@ -9,6 +9,8 @@ import { normalize, cls, uid, plural } from "../lib/util";
 import { todayISO } from "../lib/dates";
 import { go } from "../store/router";
 import type { Priority, WishItem } from "../lib/types";
+import { useCatalogMissing, CatalogCard, CatalogSheet } from "../ui/catalog";
+import type { Preset } from "../lib/presets";
 
 type Sort = "jogados" | "recentes" | "az" | "novos";
 
@@ -34,10 +36,12 @@ function Games() {
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("jogados");
   const [filter, setFilter] = useState<string>("todos");
+  const [pick, setPick] = useState<Preset | null>(null);
+  const missing = useCatalogMissing();
 
-  if (!s.games.length) return <EmptyState title="Nenhum jogo ainda" text="Adicione os jogos que você tem ou costuma jogar." action={<button className="btn btn-primary" onClick={() => open({ kind: "gameForm" })}><Plus size={18} /> Adicionar jogo</button>} />;
-
-  const usedCats = [...new Set(s.games.flatMap((g) => g.categories))].sort();
+  const usedCats = [...new Set([...s.games, ...missing].flatMap((g) => g.categories))].sort();
+  // jogos do catálogo que a pessoa não tem: aparecem apagados depois dos dela
+  const others = missing.filter((p) => (!q || normalize(p.name).includes(normalize(q))) && (filter === "todos" || p.categories.includes(filter)));
   const rows = s.games.map((g) => {
     const list = d.byGame.get(g.id) ?? [];
     const mine = list.filter((m) => m.participants.some((p) => p.playerId === ME));
@@ -77,9 +81,22 @@ function Games() {
       </div>
       {rows.length ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-5">
-          {rows.map((r) => <GameCard key={r.g.id} game={r.g} count={r.count} wins={r.wins} />)}
+          {rows.map((r) => <GameCard key={r.g.id} game={r.g} count={r.count} wins={r.wins} dim={r.g.status === "joguei" && r.count === 0} />)}
         </div>
-      ) : <p className="text-muted text-center py-10">Nada encontrado com esse filtro.</p>}
+      ) : !others.length ? <p className="text-muted text-center py-10">Nada encontrado com esse filtro.</p>
+        : !s.games.length && !q ? <p className="text-muted text-sm mb-1">Toque num jogo que você tem para colorir ele, ou use o botão de adicionar.</p> : null}
+      {others.length > 0 && (
+        <>
+          <div className="flex items-end justify-between gap-3 mt-8 mb-3">
+            <div className="eyebrow">Outros jogos · ainda não tenho</div>
+            <button className="text-sm text-muted underline shrink-0" onClick={() => open({ kind: "gameForm" })}>Não achou? Cadastrar</button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-5">
+            {others.map((p) => <CatalogCard key={p.name} preset={p} onClick={() => setPick(p)} />)}
+          </div>
+        </>
+      )}
+      {pick && <CatalogSheet preset={pick} onClose={() => setPick(null)} />}
     </>
   );
 }

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Search, Plus, Check, Trophy, Handshake, ArrowLeft, Share2, Eye, Users, ListOrdered } from "lucide-react";
 import { useStore, actions } from "../store/store";
 import { useDerived, derive } from "../store/derived";
+import { useCatalogMissing, addFromCatalog } from "../ui/catalog";
 import { Sheet, Avatar, GameCover, Segmented, Field, Stepper, PhotoPicker, Stamp } from "../ui/ui";
 import { AchIconView } from "../ui/icons";
 import { normalize, uid, cls, vibrate } from "../lib/util";
@@ -18,6 +19,7 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
   const s = useStore((x) => x.s);
   const { close, open, showToast } = useStore.getState();
   const d = useDerived();
+  const catalogMissing = useCatalogMissing();
   const replay = replayId ? s.matches.find((m) => m.id === replayId) : undefined;
 
   const lastPlayersFor = (gid: string) => {
@@ -127,6 +129,7 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
 
   const titles: Record<Step, string> = { jogo: "Qual jogo?", jogadores: "Quem jogou?", resultado: batch ? "Placar da noite" : "Como terminou?", detalhes: "Detalhes" };
   const recentGames = [...new Set(s.matches.slice().sort(byDateDesc).map((m) => m.gameId))].map((id) => d.gameById.get(id)).filter(Boolean).slice(0, 6);
+  const others = catalogMissing.filter((p) => !q || normalize(p.name).includes(normalize(q)));
   const gameList = s.games.filter((g) => g.status !== "vendido" && (!q || normalize(g.name).includes(normalize(q)))).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
   return (
@@ -193,7 +196,21 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
               </button>
             ))}
           </div>
-          {!s.games.length && !q && <p className="text-muted text-sm text-center py-6">Digite o nome do jogo para cadastrar.</p>}
+          {others.length > 0 && (
+            <>
+              <div className="eyebrow mt-5 mb-1">Outros jogos · ainda não tenho</div>
+              <div className="divide-y divide-line">
+                {others.map((p) => (
+                  <button key={p.name} onClick={() => { const g = addFromCatalog(p, "joguei"); setQ(""); pickGame(g.id); }} className="w-full flex items-center gap-3 py-2.5 text-left">
+                    <GameCover game={{ name: p.name }} size="xs" className="w-10 h-10 rounded-lg shrink-0 [filter:grayscale(0.65)] opacity-70" />
+                    <span className="flex-1 font-medium text-muted">{p.name}</span>
+                    <Plus size={16} className="text-faint" />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          {!s.games.length && !others.length && !q && <p className="text-muted text-sm text-center py-6">Digite o nome do jogo para cadastrar.</p>}
         </div>
       )}
 
