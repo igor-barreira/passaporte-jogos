@@ -14,7 +14,7 @@
 import { initializeApp, type FirebaseApp } from "firebase/app";
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, sendPasswordResetEmail, updateProfile, type Auth, type User,
+  signOut, sendPasswordResetEmail, updateProfile, GoogleAuthProvider, signInWithPopup, signInWithRedirect, type Auth, type User,
 } from "firebase/auth";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, connectFirestoreEmulator,
@@ -106,6 +106,19 @@ export async function signUp(name: string, email: string, pass: string) {
   await setDoc(doc(db, "usuarios", cred.user.uid), { nome: name.trim(), email: email.trim() }, { merge: true });
 }
 export async function signIn(email: string, pass: string) { await signInWithEmailAndPassword(auth, email.trim(), pass); }
+export async function signInGoogle() {
+  const prov = new GoogleAuthProvider();
+  prov.setCustomParameters({ prompt: "select_account" });
+  try {
+    const cred = await signInWithPopup(auth, prov);
+    const u = cred.user;
+    await setDoc(doc(db, "usuarios", u.uid), { nome: u.displayName ?? "", email: u.email ?? "" }, { merge: true });
+  } catch (e) {
+    const code = (e as { code?: string }).code;
+    if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") { await signInWithRedirect(auth, prov); return; }
+    throw e;
+  }
+}
 export async function resetPassword(email: string) { await sendPasswordResetEmail(auth, email.trim()); }
 export async function signOutAll() { await pushNow(); markActive(false); await signOut(auth); }
 

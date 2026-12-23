@@ -69,6 +69,7 @@ const run = async <T,>(fn: (e: Engine) => Promise<T>): Promise<T | undefined> =>
 export const cloud = {
   signUp: (name: string, email: string, pass: string) => run((e) => e.signUp(name, email, pass)),
   signIn: (email: string, pass: string) => run((e) => e.signIn(email, pass)),
+  signInGoogle: () => run((e) => e.signInGoogle()),
   resetPassword: (email: string) => run((e) => e.resetPassword(email)),
   signOut: () => run((e) => e.signOutAll()),
   createGroup: (name: string) => run((e) => e.createGroup(name)),
@@ -95,6 +96,10 @@ function friendly(e: unknown): string {
     "auth/user-not-found": "Não há conta com esse e-mail.",
     "auth/too-many-requests": "Muitas tentativas. Espere um pouco e tente de novo.",
     "auth/network-request-failed": "Sem internet agora.",
+    "auth/popup-closed-by-user": "Login com Google cancelado.",
+    "auth/cancelled-popup-request": "Login com Google cancelado.",
+    "auth/account-exists-with-different-credential": "Esse e-mail já tem conta com senha. Entre com e-mail e senha.",
+    "auth/unauthorized-domain": "Este endereço não está liberado para login com Google.",
     "permission-denied": "Sem permissão (o convite pode estar errado).",
     "not-found": "Turma não encontrada. Confira o link do convite.",
   };
