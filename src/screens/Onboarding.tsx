@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowRight, ArrowLeft, Check, Plus, X, Upload, Search } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, Plus, X, Upload, Search, UsersRound } from "lucide-react";
 import { useStore, actions } from "../store/store";
 import { GAME_PRESETS } from "../lib/presets";
 import { readBackup } from "../lib/backup";
@@ -48,17 +48,17 @@ export function Onboarding() {
 
   if (step === 0) {
     return (
-      <div className="min-h-dvh bg-navy text-peach flex flex-col items-center justify-between px-6 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] text-center">
-        <div className="text-[13px] tracking-[0.2em] uppercase text-peach/85">Registro de jogos e partidas</div>
-        <div className="flex flex-col items-center">
-          <h1 className="display text-[76px] sm:text-[96px] leading-[0.88]">Passaporte<br /><span className="text-[0.62em] tracking-[0.12em]">de jogos</span></h1>
-          <img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="w-52 h-52 sm:w-64 sm:h-64 object-contain my-6 anim-pop" />
-          <p className="text-base text-peach/90 max-w-[18rem]">Cada partida vira um carimbo. Veja quem manda em cada jogo.</p>
-        </div>
-        <div className="w-full max-w-sm flex flex-col gap-3">
+      <div className="h-dvh min-h-[520px] overflow-hidden bg-navy text-peach flex flex-col items-center justify-center px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center">
+        <div className="text-[12px] sm:text-[13px] tracking-[0.2em] uppercase text-peach/85">Registro de jogos e partidas</div>
+        <h1 className="display leading-[0.9] mt-1.5 text-[clamp(52px,min(19vw,15dvh),96px)]">Passaporte<br /><span className="tracking-[0.04em]">de jogos</span></h1>
+        <div className="flex-[0_1_260px] min-h-[96px] mt-3 flex justify-center"><img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="h-full w-auto max-w-[260px] object-contain anim-pop" /></div>
+        <p className="text-[15px] sm:text-base text-peach/90 mt-3 leading-snug">Cada partida vira um carimbo.<br />Veja quem manda em cada jogo.</p>
+        <div className="w-full max-w-sm flex flex-col gap-2 mt-7">
           <button className="btn w-full bg-peach text-navy-ink min-h-13 text-base" onClick={() => setStep(1)}>Abrir meu passaporte <ArrowRight size={18} /></button>
-          <button className="btn w-full text-peach/90 border border-peach/30" onClick={() => fileRef.current?.click()}><Upload size={17} /> Já tenho um backup</button>
-          <a href="#/turma" className="text-sm text-peach/90 underline underline-offset-4 min-h-11 flex items-center justify-center">Entrar na minha conta / turma</a>
+          <div className="grid grid-cols-2 gap-2">
+            <button className="btn !px-2 whitespace-nowrap text-peach/90 border border-peach/30 text-sm" onClick={() => fileRef.current?.click()}><Upload size={16} /> Tenho backup</button>
+            <a href="#/turma" className="btn !px-2 whitespace-nowrap text-peach/90 border border-peach/30 text-sm"><UsersRound size={16} /> Entrar na turma</a>
+          </div>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
             try { replace(await readBackup(f, s), "Passaporte restaurado"); } catch (err) { showToast((err as Error).message, "warn"); }
