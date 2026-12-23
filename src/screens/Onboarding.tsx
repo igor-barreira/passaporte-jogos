@@ -50,7 +50,7 @@ export function Onboarding() {
     return (
       <div className="h-dvh min-h-[520px] overflow-hidden bg-navy text-peach flex flex-col items-center justify-center px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center">
         <div className="text-[12px] sm:text-[13px] tracking-[0.2em] uppercase text-peach/85">Registro de jogos e partidas</div>
-        <h1 className="display leading-[0.9] mt-1.5 text-[clamp(52px,min(19vw,15dvh),96px)]"><span id="t1" className="block text-[0.745em]">Passaporte</span><span id="t2" className="block tracking-[0.04em]">de jogos</span></h1>
+        <h1 className="display leading-[0.9] mt-1.5 uppercase whitespace-nowrap text-[clamp(48px,min(18vw,16dvh),110px)]"><span id="t1" className="block text-[0.8em]">Passaporte</span><span id="t2" className="block">de jogos</span></h1>
         <div className="flex-[0_1_340px] min-h-[110px] mt-4 flex justify-center"><img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="h-full w-auto max-w-[340px] object-contain anim-pop" /></div>
         <p className="text-[15px] sm:text-base text-peach/90 mt-3 leading-snug">Cada partida vira um carimbo.<br />Veja quem manda em cada jogo.</p>
         <div className="w-full max-w-sm flex flex-col gap-2 mt-7">

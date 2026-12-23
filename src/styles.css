@@ -3,10 +3,19 @@
 @import "@fontsource-variable/figtree/index.css";
 @import "@fontsource/silkscreen/400.css";
 
+/* Fonte pixelada dos títulos (a mesma do app original, Press Start 2P). Ela é muito
+   larga; o size-adjust deixa os títulos com a largura parecida com a de antes. */
+@font-face {
+  font-family: "Pixel Display";
+  src: url("../node_modules/@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+  size-adjust: 50%;
+}
+
 /* Paleta tirada do passaporte impresso (capa azul, título pêssego, brasão). */
 @theme {
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bebas Neue", "Figtree Variable", sans-serif;
+  --font-display: "Pixel Display", "Bebas Neue", "Figtree Variable", sans-serif;
   --font-pixel: "Silkscreen", ui-monospace, monospace;
   /* toque do app original (pixel art): borda de tinta e sombra dura deslocada */
   --pixel-shadow: 3px 3px 0 rgb(31 38 51 / 0.9);
@@ -57,7 +66,8 @@
 }
 
 @layer components {
-  .display { font-family: var(--font-display); letter-spacing: 0.02em; line-height: 0.95; }
+  .display { font-family: var(--font-display); letter-spacing: 0; line-height: 1.15; }
+  /* caixa normal: as maiúsculas acentuadas da Press Start 2P saem pequenas (Í, Ú) */
   .eyebrow { @apply text-[11px] uppercase tracking-[0.06em] text-muted; font-family: var(--font-pixel); }
   .pixel { font-family: var(--font-pixel); }
   .pixel-box { border: 2px solid var(--pixel-border); box-shadow: var(--pixel-shadow); }

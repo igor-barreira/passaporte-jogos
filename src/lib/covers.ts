@@ -14,6 +14,7 @@ const COVERS: Record<string, string[]> = {
   munchkin: ["munchkin"],
   "boggle-party": ["boggle party", "boggle"],
   "fibbage-4": ["fibbage 4", "fibbage"],
+  impostores: ["impostores", "jackbox impostores"],
 };
 const INDEX = new Map<string, string>();
 for (const [file, names] of Object.entries(COVERS)) for (const n of names) INDEX.set(normalize(n), file);

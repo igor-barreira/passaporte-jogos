@@ -15,7 +15,7 @@ export function PageHeader({ eyebrow, title, actions, back }: { eyebrow?: ReactN
       {back && <button onClick={back} className="btn btn-ghost !px-2 -ml-2 self-center" aria-label="Voltar"><ChevronLeft size={26} /></button>}
       <div className="flex-1 min-w-0">
         {eyebrow && <div className="eyebrow mb-1">{eyebrow}</div>}
-        <h1 className="display text-[40px] md:text-5xl text-navy-ink">{title}</h1>
+        <h1 className="display text-[34px] md:text-5xl text-navy-ink min-w-0 break-words">{title}</h1>
       </div>
       <div className="flex items-center gap-1 shrink-0">
         {actions}

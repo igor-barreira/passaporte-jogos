@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
     "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1",
     "@fontsource/silkscreen": "^5.3.1",
     "firebase": "^12.19.0",
     "idb-keyval": "^6.3.0",
