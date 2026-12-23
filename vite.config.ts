@@ -13,6 +13,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
+      injectRegister: false, // registro em src/lib/pwa.ts (procura versão nova ao voltar para o app)
       includeAssets: ["favicon.png", "apple-touch-icon.png", "crest.webp"],
       manifest: {
         name: "Passaporte de Jogos",

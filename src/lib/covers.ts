@@ -15,6 +15,7 @@ const COVERS: Record<string, string[]> = {
   "boggle-party": ["boggle party", "boggle"],
   "fibbage-4": ["fibbage 4", "fibbage"],
   impostores: ["impostores", "jackbox impostores"],
+  baralho: ["jogos de baralho", "jogo de baralho", "baralho", "truco", "buraco", "cacheta", "pife", "pif paf", "rouba monte", "burro", "copas", "21", "blackjack", "poker", "tranca", "canastra"],
 };
 const INDEX = new Map<string, string>();
 for (const [file, names] of Object.entries(COVERS)) for (const n of names) INDEX.set(normalize(n), file);
