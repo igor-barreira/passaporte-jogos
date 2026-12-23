@@ -107,7 +107,7 @@ function Sidebar({ route }: { route: Route }) {
     );
   };
   return (
-    <aside className="hidden md:flex w-64 shrink-0 sticky top-0 h-dvh flex-col bg-navy-deep text-white p-4">
+    <aside className="side-scroll hidden md:flex w-64 shrink-0 sticky top-0 h-dvh overflow-y-auto overscroll-contain flex-col bg-navy-deep text-white p-4">
       <a href="#/" className="flex items-center gap-3 px-2 py-2">
         <img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="w-11 h-11 object-contain" />
         <div><div className="display text-[26px] text-peach leading-none">Passaporte</div><div className="text-[11px] uppercase tracking-[0.18em] text-white/75">de jogos</div></div>
@@ -117,12 +117,12 @@ function Sidebar({ route }: { route: Route }) {
       <nav className="flex flex-col gap-0.5">{PRIMARY.map(item)}</nav>
       <div className="text-[11px] uppercase tracking-[0.16em] text-white/70 mt-6 mb-2 px-3">Mais</div>
       <nav className="flex flex-col gap-0.5">{SECONDARY.map(item)}</nav>
-      <div className="mt-auto rounded-2xl bg-white/6 p-3">
+      <div className="mt-auto pt-4"><div className="rounded-2xl bg-white/6 p-3">
         <div className="text-[11px] uppercase tracking-[0.16em] text-white/75">Nível {level.index}</div>
         <div className="display text-xl text-peach">{level.name}</div>
         <div className="h-1.5 rounded-full bg-white/10 mt-2 overflow-hidden"><div className="h-full bg-peach-2 rounded-full" style={{ width: `${level.pct}%` }} /></div>
         <div className="text-xs text-white/75 mt-1.5 num">{overall.total} partidas registradas</div>
-      </div>
+      </div></div>
     </aside>
   );
 }

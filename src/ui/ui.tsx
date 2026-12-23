@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { builtinCover } from "../lib/covers";
 import { X, Camera, Plus, Minus, ImagePlus, Loader2 } from "lucide-react";
 import { onPhotosChange, photosVersion, photoUrl, compressImage, putPhoto } from "../lib/db";
 import { toneFor, initials, cls, seedHash } from "../lib/util";
@@ -38,9 +39,21 @@ export function AvatarStack({ players, size = 26, max = 4 }: { players: (Player 
 /** Capa do jogo: foto, ou um bloco na cor do brasão com o nome em letras grandes. */
 /** Capa do jogo: foto, ou um "visto" com o monograma no tom do jogo. */
 export function GameCover({ game, className = "", size = "md", label = true }: { game: Pick<Game, "name" | "cover">; className?: string; size?: "xs" | "sm" | "md" | "lg"; label?: boolean }) {
-  const url = usePhoto(game.cover);
+  const own = usePhoto(game.cover);
+  const url = own || builtinCover(game.name);
   const t = toneFor(game.name);
-  if (url) return <img src={url} alt="" className={cls("object-cover", className)} />;
+  if (url) {
+    const img = <img src={url} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />;
+    if (!label || size === "xs") return <div className={cls("relative overflow-hidden bg-paper-2", className)}>{img}</div>;
+    const fs = size === "sm" ? "text-[15px]" : size === "lg" ? "text-4xl" : "text-2xl";
+    return (
+      <div className={cls("relative overflow-hidden bg-paper-2 flex items-end p-2.5", className)}>
+        {img}
+        <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
+        <span className={cls("display relative text-white break-words hyphens-auto", fs)} lang="pt-BR">{game.name}</span>
+      </div>
+    );
+  }
   if (size === "xs") return (
     <div className={cls("relative overflow-hidden flex items-center justify-center", className)} style={{ background: t.bg, color: t.fg }}>
       <span className="display text-xl leading-none">{initials(game.name)}</span>

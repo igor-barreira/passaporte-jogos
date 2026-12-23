@@ -6,8 +6,10 @@ import { ErrorBoundary } from "./ErrorScreen";
 import { useStore } from "./store/store";
 import { initSync, syncNow } from "./store/sync";
 import { cloudBoot } from "./cloud/cloud";
+import { initDragScroll } from "./lib/dragScroll";
 
 initSync();
+initDragScroll();
 useStore.getState().init().then(() => { cloudBoot(); syncNow(); });
 
 createRoot(document.getElementById("root")!).render(

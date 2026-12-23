@@ -81,6 +81,13 @@
   .perforation { background-image: radial-gradient(circle, var(--color-line) 1.2px, transparent 1.5px); background-size: 10px 4px; background-repeat: repeat-x; height: 4px; }
   .scroll-x { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .scroll-x::-webkit-scrollbar { display: none; }
+  /* computador: arrastar com o mouse (lib/dragScroll.ts) */
+  @media (pointer: fine) {
+    .scroll-x { cursor: grab; }
+    .scroll-x.dragging { cursor: grabbing; user-select: none; scroll-snap-type: none; }
+    .scroll-x.dragging * { pointer-events: none; }
+  }
+  .side-scroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.18) transparent; }
 }
 
 /* ------------------------------ animações ------------------------------ */
