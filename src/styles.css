@@ -1,11 +1,16 @@
 @import "tailwindcss";
 @import "@fontsource/bebas-neue/400.css";
 @import "@fontsource-variable/figtree/index.css";
+@import "@fontsource/silkscreen/400.css";
 
 /* Paleta tirada do passaporte impresso (capa azul, título pêssego, brasão). */
 @theme {
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bebas Neue", "Figtree Variable", sans-serif;
+  --font-pixel: "Silkscreen", ui-monospace, monospace;
+  /* toque do app original (pixel art): borda de tinta e sombra dura deslocada */
+  --pixel-shadow: 3px 3px 0 rgb(31 38 51 / 0.9);
+  --pixel-border: rgb(31 38 51 / 0.9);
 
   --color-paper: #f6efe6;
   --color-paper-2: #efe5d8;
@@ -53,31 +58,35 @@
 
 @layer components {
   .display { font-family: var(--font-display); letter-spacing: 0.02em; line-height: 0.95; }
-  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-muted; }
-  .card { @apply bg-card rounded-2xl border border-line; box-shadow: 0 1px 0 rgba(60, 40, 20, 0.04), 0 8px 24px -16px rgba(40, 30, 20, 0.25); }
+  .eyebrow { @apply text-[11px] uppercase tracking-[0.06em] text-muted; font-family: var(--font-pixel); }
+  .pixel { font-family: var(--font-pixel); }
+  .pixel-box { border: 2px solid var(--pixel-border); box-shadow: var(--pixel-shadow); }
+  .card { @apply bg-card rounded-xl; border: 2px solid var(--pixel-border); box-shadow: var(--pixel-shadow); }
   .input {
     @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-ink placeholder:text-faint;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
   .input:focus { outline: none; border-color: var(--color-navy); box-shadow: 0 0 0 3px rgb(60 90 127 / 0.15); }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 min-h-11 font-semibold text-[15px] select-none;
-    transition: transform 0.12s var(--ease-out), background-color 0.15s, opacity 0.15s;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 min-h-11 font-semibold text-[15px] select-none;
+    transition: transform 0.1s var(--ease-out), box-shadow 0.1s var(--ease-out), background-color 0.15s, opacity 0.15s;
   }
-  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
   .btn:disabled { opacity: 0.45; }
-  .btn-primary { @apply bg-navy text-white; }
+  .btn-primary { @apply bg-navy text-white; box-shadow: 0 3px 0 var(--color-navy-ink); }
+  /* botão cheio "afunda" ao apertar, como no app original */
+  .btn-primary:active:not(:disabled), .btn-stamp:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
   .btn-primary:hover:not(:disabled) { background: var(--color-navy-deep); }
-  .btn-stamp { @apply bg-stamp text-white; }
+  .btn-stamp { @apply bg-stamp text-white; box-shadow: 0 3px 0 #7a2a1a; }
   .btn-ghost { @apply bg-transparent text-ink; }
   .btn-ghost:hover { background: rgb(0 0 0 / 0.04); }
   .btn-soft { @apply bg-paper-2 text-ink; }
   .btn-outline { @apply border border-line bg-card text-ink; }
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3.5 min-h-10 text-sm text-ink select-none;
+    @apply inline-flex items-center gap-1.5 rounded-lg border-2 border-line bg-card px-3.5 min-h-10 text-sm text-ink select-none;
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
   }
-  .chip[aria-pressed="true"] { @apply bg-navy border-navy text-white; }
+  .chip[aria-pressed="true"] { @apply bg-navy text-white; border-color: var(--pixel-border); box-shadow: 2px 2px 0 var(--pixel-border); }
   .perforation { background-image: radial-gradient(circle, var(--color-line) 1.2px, transparent 1.5px); background-size: 10px 4px; background-repeat: repeat-x; height: 4px; }
   .scroll-x { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .scroll-x::-webkit-scrollbar { display: none; }
@@ -88,6 +97,17 @@
     .scroll-x.dragging * { pointer-events: none; }
   }
   .side-scroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.18) transparent; }
+  .side-scroll::-webkit-scrollbar-track { background: transparent; border: 0; }
+  .side-scroll::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.2); border: 0; }
+}
+
+/* barra de rolagem com cara de pixel (pedido do app original): quadrada, dourada, com borda de tinta */
+@media (pointer: fine) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: var(--color-paper-2); border-left: 2px solid var(--color-line); }
+  ::-webkit-scrollbar-thumb { background: var(--color-peach-2); border: 2px solid var(--pixel-border); border-radius: 0; box-shadow: inset -2px -2px 0 rgb(0 0 0 / 0.15); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-gold); }
+  ::-webkit-scrollbar-corner { background: transparent; }
 }
 
 /* ------------------------------ animações ------------------------------ */

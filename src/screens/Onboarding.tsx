@@ -99,7 +99,7 @@ export function Onboarding() {
                 const on = selected.includes(n);
                 return (
                   <button key={n} type="button" onClick={() => toggle(n)} aria-pressed={on}
-                    className={cls("relative aspect-square rounded-2xl overflow-hidden transition-transform active:scale-95", on ? "ring-[3px] ring-stamp ring-offset-2 ring-offset-paper" : "")}>
+                    className={cls("relative aspect-square rounded-xl overflow-hidden pixel-box transition-transform active:scale-95", on ? "ring-[3px] ring-stamp ring-offset-2 ring-offset-paper" : "")}>
                     <GameCover game={{ name: n }} size="sm" className="absolute inset-0 w-full h-full text-left" />
                     {on && <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-stamp text-white flex items-center justify-center anim-pop"><Check size={15} strokeWidth={3} /></span>}
                   </button>

@@ -73,7 +73,7 @@ export function MatchRow({ m, showGame = true }: { m: Match; showGame?: boolean 
 export function GameCard({ game, count, wins }: { game: Game; count: number; wins: number }) {
   return (
     <a href={`#/jogo/${encodeURIComponent(game.id)}`} className="group block">
-      <div className="relative aspect-square rounded-2xl overflow-hidden border border-line shadow-[0_10px_24px_-18px_rgba(0,0,0,.6)] transition-transform duration-200 group-active:scale-[0.97]">
+      <div className="relative aspect-square rounded-xl overflow-hidden pixel-box transition-transform duration-200 group-active:scale-[0.97]">
         <GameCover game={game} label={false} className="absolute inset-0 w-full h-full" />
         {count > 0 && (
           <span className="absolute top-2 right-2 rounded-full bg-paper/95 text-navy-ink text-xs font-bold px-2 py-0.5 num shadow">{count}×</span>

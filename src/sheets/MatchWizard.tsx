@@ -176,7 +176,7 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
               <div className="eyebrow mb-2">Recentes</div>
               <div className="grid grid-cols-3 gap-2.5 mb-5">
                 {recentGames.map((g) => (
-                  <button key={g!.id} onClick={() => pickGame(g!.id)} className={cls("relative aspect-square rounded-2xl overflow-hidden active:scale-95 transition-transform", gameId === g!.id && "ring-[3px] ring-stamp ring-offset-2 ring-offset-paper")}>
+                  <button key={g!.id} onClick={() => pickGame(g!.id)} className={cls("relative aspect-square rounded-xl overflow-hidden pixel-box active:scale-95 transition-transform", gameId === g!.id && "ring-[3px] ring-stamp ring-offset-2 ring-offset-paper")}>
                     <GameCover game={g!} size="sm" className="absolute inset-0 w-full h-full text-left" />
                   </button>
                 ))}

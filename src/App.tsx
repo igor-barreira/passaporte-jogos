@@ -112,7 +112,7 @@ function Sidebar({ route }: { route: Route }) {
         <img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="w-11 h-11 object-contain" />
         <div><div className="display text-[26px] text-peach leading-none">Passaporte</div><div className="text-[11px] uppercase tracking-[0.18em] text-white/75">de jogos</div></div>
       </a>
-      <button onClick={() => open({ kind: "wizard" })} className="btn bg-peach text-navy-ink mt-5 mb-4 w-full"><Plus size={18} /> Registrar partida</button>
+      <button onClick={() => open({ kind: "wizard" })} className="btn btn-stamp mt-5 mb-4 w-full"><Plus size={18} /> Registrar partida</button>
       <button onClick={() => open({ kind: "search" })} className="flex items-center gap-3 rounded-xl px-3 min-h-10 text-white/70 hover:text-white hover:bg-white/6 mb-2"><Search size={18} strokeWidth={1.8} /> Buscar</button>
       <nav className="flex flex-col gap-0.5">{PRIMARY.map(item)}</nav>
       <div className="text-[11px] uppercase tracking-[0.16em] text-white/70 mt-6 mb-2 px-3">Mais</div>

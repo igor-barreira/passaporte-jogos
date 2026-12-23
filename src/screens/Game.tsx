@@ -39,7 +39,7 @@ export function GameScreen({ id }: { id: string }) {
 
       <div className="grid md:grid-cols-[260px_1fr] gap-5">
         <div>
-          <GameCover game={game} size="lg" label={false} className="w-full aspect-[16/9] md:aspect-square rounded-3xl shadow-[0_18px_36px_-22px_rgba(0,0,0,.7)]" />
+          <GameCover game={game} size="lg" label={false} className="w-full aspect-[16/9] md:aspect-square rounded-2xl pixel-box" />
           <div className="flex flex-wrap gap-2 mt-3">
             {game.minPlayers > 0 && <span className="chip"><Users size={15} /> {game.minPlayers === game.maxPlayers ? game.minPlayers : `${game.minPlayers}–${game.maxPlayers}`}</span>}
             <span className="chip"><Clock size={15} /> ~{fmtMinutes(game.duration)}</span>

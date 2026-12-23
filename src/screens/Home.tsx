@@ -51,7 +51,7 @@ export function HomeScreen() {
       <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
       <div>
       {/* página de identificação do passaporte */}
-      <a href="#/perfil" className="block relative overflow-hidden rounded-3xl bg-navy text-peach p-5 md:p-6 shadow-[0_20px_40px_-24px_rgba(26,44,68,.9)]">
+      <a href="#/perfil" className="block relative overflow-hidden rounded-2xl bg-navy text-peach p-5 md:p-6 pixel-box">
         <img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="absolute -right-6 -bottom-8 w-44 h-44 object-contain opacity-[0.12]" />
         <div className="relative flex items-center gap-4">
           <Avatar player={d.me} size={64} />
