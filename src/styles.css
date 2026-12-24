@@ -112,6 +112,8 @@
 
 /* barra de rolagem com cara de pixel (pedido do app original): quadrada, dourada, com borda de tinta */
 @media (pointer: fine) {
+  /* barra sempre presente: o conteúdo não pula de lugar entre páginas curtas e longas */
+  html:not(.lock-cover) { overflow-y: scroll; }
   ::-webkit-scrollbar { width: 12px; height: 12px; }
   ::-webkit-scrollbar-track { background: var(--color-paper-2); border-left: 2px solid var(--color-line); }
   ::-webkit-scrollbar-thumb { background: var(--color-peach-2); border: 2px solid var(--pixel-border); border-radius: 0; box-shadow: inset -2px -2px 0 rgb(0 0 0 / 0.15); }

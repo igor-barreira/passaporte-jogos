@@ -17,7 +17,8 @@ export function PageHeader({ eyebrow, title, actions, back, detail }: { eyebrow?
       {back && <button onClick={back} className="btn btn-ghost !px-2 -ml-2 self-center md:hidden" aria-label="Voltar"><ChevronLeft size={26} /></button>}
       <div className="flex-1 min-w-0">
         {back && detail && <button onClick={back} className="hidden md:inline-flex items-center gap-1 -ml-1 mb-2 text-sm font-semibold text-muted hover:text-ink"><ChevronLeft size={16} /> Voltar</button>}
-        {eyebrow && <div className="eyebrow mb-1">{eyebrow}</div>}
+        {/* linha do rótulo sempre presente: o título fica na mesma altura em todas as telas */}
+        <div className="eyebrow mb-1 min-h-[1lh]" aria-hidden={!eyebrow || undefined}>{eyebrow || "\u00a0"}</div>
         <h1 className="display text-[40px] md:text-5xl text-navy-ink min-w-0 break-words">{title}</h1>
       </div>
       <div className="flex items-center gap-1 shrink-0">
