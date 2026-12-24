@@ -16,25 +16,32 @@ export function useCatalogMissing(): Preset[] {
   return GAME_CATALOG.filter((p) => !have.has(normalize(p.name))).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 }
 
-export function addFromCatalog(p: Preset, status: GameStatus): Game {
+export function addFromCatalog(p: Preset, status: GameStatus, toast = false): Game {
   const g = actions.newGame({ name: p.name, minPlayers: p.minPlayers, maxPlayers: p.maxPlayers, duration: p.duration, categories: [...p.categories], status });
-  actions.addGames([g]);
+  if (toast) useStore.getState().commit((s) => ({ ...s, games: [...s.games, g] }), { toast: `${p.name} na coleção`, undo: true });
+  else actions.addGames([g]);
   return g;
 }
 
 /** Cartão apagado (sem saturação) de um jogo que a pessoa ainda não tem. */
 export function CatalogCard({ preset, onClick }: { preset: Preset; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="group block text-left w-full">
-      <div className="relative aspect-square rounded-xl overflow-hidden border-2 border-dashed border-line transition-[filter,opacity,transform] duration-200 [filter:grayscale(0.65)] opacity-70 group-hover:[filter:grayscale(0.2)] group-hover:opacity-95 group-active:scale-[0.97]">
-        <GameCover game={{ name: preset.name }} label={false} className="absolute inset-0 w-full h-full" />
-        <span className="absolute top-2 right-2 w-7 h-7 rounded-full bg-paper/95 text-navy-ink flex items-center justify-center shadow"><Plus size={16} /></span>
-      </div>
-      <div className="mt-2 px-0.5 opacity-75">
-        <div className="font-semibold text-[15px] leading-tight truncate">{preset.name}</div>
-        <div className="text-xs text-muted">Não tenho</div>
-      </div>
-    </button>
+    <div className="group relative">
+      <button type="button" onClick={onClick} className="block text-left w-full">
+        <div className="relative aspect-square rounded-xl overflow-hidden border-2 border-dashed border-line transition-[filter,opacity,transform] duration-200 [filter:grayscale(0.65)] opacity-70 group-hover:[filter:grayscale(0.2)] group-hover:opacity-95 group-active:scale-[0.97]">
+          <GameCover game={{ name: preset.name }} label={false} className="absolute inset-0 w-full h-full" />
+        </div>
+        <div className="mt-2 px-0.5 opacity-75">
+          <div className="font-semibold text-[15px] leading-tight truncate">{preset.name}</div>
+          <div className="text-xs text-muted">Não tenho</div>
+        </div>
+      </button>
+      {/* "+" adiciona direto na coleção, com Desfazer embaixo */}
+      <button type="button" onClick={() => addFromCatalog(preset, "tenho", true)} aria-label={`Adicionar ${preset.name} à coleção`} title="Adicionar à coleção"
+        className="absolute top-1.5 right-1.5 w-9 h-9 rounded-full bg-paper text-navy-ink flex items-center justify-center shadow-md border border-line hover:bg-stamp hover:text-white hover:border-stamp active:scale-90 transition-[transform,background-color,color]">
+        <Plus size={18} />
+      </button>
+    </div>
   );
 }
 
