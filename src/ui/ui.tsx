@@ -145,6 +145,7 @@ export function Sheet({ title, children, footer, onClose, full, wide }: {
       <div className="absolute inset-0 bg-navy-ink/50 backdrop-blur-[2px] anim-fade" onClick={doClose} aria-hidden="true" />
       <div ref={panel} tabIndex={-1} className={cls("outline-none", 
         "relative w-full bg-paper flex flex-col anim-sheet md:anim-pop md:rounded-3xl rounded-t-3xl shadow-2xl",
+        "after:content-[''] after:absolute after:top-full after:inset-x-0 after:h-40 after:bg-paper md:after:hidden", // mesma faixa do iPhone (ver a barra de baixo no App)
         wide ? "md:max-w-2xl" : "md:max-w-lg",
         full ? "h-[100dvh] md:h-auto md:max-h-[88dvh] rounded-t-none md:rounded-3xl" : "max-h-[92dvh] md:max-h-[88dvh]",
       )}>

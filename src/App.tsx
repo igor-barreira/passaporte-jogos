@@ -139,8 +139,10 @@ function BottomNav({ route }: { route: Route }) {
       </a>
     );
   };
+  /* iPhone (app na tela inicial): ao abrir, o iOS calcula a tela mais curta até o primeiro toque e a barra fica
+     alta, com uma faixa clara embaixo. O ::after estende o azul para baixo, então essa faixa nunca aparece. */
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-navy-deep/97 backdrop-blur border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-navy-deep/97 backdrop-blur border-t border-white/10 pb-[env(safe-area-inset-bottom)] after:content-[''] after:absolute after:top-full after:inset-x-0 after:h-40 after:bg-navy-deep/97">
       <div className="grid grid-cols-5 max-w-lg mx-auto">
         {tab(a)}{tab(b)}
         <div className="flex items-center justify-center">
