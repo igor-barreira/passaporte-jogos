@@ -93,7 +93,7 @@ A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própri
 
 ## 24 jogos novos no catálogo (25/12/2026)
 - Critério: mais vendidos de 5 lojas brasileiras (Amazon Brasil, Caixinha Boardgames, Grow, PaperGames, Estrela), boa nota na Ludopedia, sem jogos infantis. O "É Top!?" entrou a pedido do Igor. Da Estrela não entrou nenhum: eram infantis ou já estavam no app.
-- Jogadores e duração vêm da Ludopedia. Capas em `public/capas`, 640x640: a caixa inteira sobre o próprio fundo desfocado.
+- Jogadores e duração vêm da Ludopedia. Capas em `public/capas`, 640x640: 18 são artes quadradas mandadas pelo Igor (25/12); não voltar para caixa com fundo desfocado.
 - Para incluir outro: `src/lib/presets.ts` (GAME_CATALOG), `src/lib/covers.ts` (nome e apelidos) e a capa.
 
 ## Ícones do app: nome com versão (25/12/2026)
