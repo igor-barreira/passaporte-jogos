@@ -129,7 +129,7 @@ function Claim() {
       <div className="grid grid-cols-2 gap-2 mt-4">
         {claimable.map((p) => (
           <button key={p.pid} disabled={busy} onClick={() => cloud.claim(p.pid)} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left hover:border-accent">
-            <Avatar player={{ name: p.name, photo: p.photo ?? null }} size={40} />
+            <Avatar player={{ name: p.name, photo: p.photo ?? null, color: p.color }} size={40} />
             <span className="font-semibold truncate">{p.name}</span>
           </button>
         ))}
@@ -156,7 +156,7 @@ function GroupHome() {
         <div className="relative">
           <div className="text-[11px] uppercase tracking-[0.16em] text-tint/85">{plural(withApp.length, "pessoa", "pessoas")} com o app · {plural(guests.length, "marcada", "marcadas")} sem o app</div>
           <div className="flex -space-x-2 mt-3">
-            {withApp.slice(0, 10).map((p) => <span key={p.pid} className="ring-2 ring-navy rounded-full"><Avatar player={{ name: p.name, photo: p.photo ?? null }} size={38} /></span>)}
+            {withApp.slice(0, 10).map((p) => <span key={p.pid} className="ring-2 ring-navy rounded-full"><Avatar player={{ name: p.name, photo: p.photo ?? null, color: p.color }} size={38} /></span>)}
           </div>
           <button className="btn bg-peach text-navy-ink mt-4" onClick={share}>{copied ? <><Check size={17} /> Link copiado</> : <><Share2 size={17} /> Convidar pessoas</>}</button>
           <p className="text-xs text-tint/85 mt-2">Quem abrir o link cria a conta e entra na turma. Quem já foi marcado numa partida escolhe o próprio nome.</p>

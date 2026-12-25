@@ -313,7 +313,7 @@ function remoteAsLocal(local: State): State {
 /** Lista de pessoas e feed da turma para a tela "Turma". */
 function publish() {
   const ps: CloudPerson[] = [];
-  people.forEach((p, pid) => { if (!p.apagado) ps.push({ pid, name: p.nome, photo: p.foto ?? null, uid: p.uid ?? null }); });
+  people.forEach((p, pid) => { if (!p.apagado) ps.push({ pid, name: p.nome, photo: p.foto ?? null, color: colorId(p.cor), uid: p.uid ?? null }); });
   ps.sort((a, b) => (b.uid ? 1 : 0) - (a.uid ? 1 : 0) || a.name.localeCompare(b.name, "pt-BR"));
   const nameOf = (pid: string) => people.get(pid)?.nome ?? "?";
   const feed: FeedItem[] = [];

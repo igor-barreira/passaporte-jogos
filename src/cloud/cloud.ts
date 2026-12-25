@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { cloudConfig } from "./config";
+import type { ColorId } from "../lib/theme";
 
 /* Estado leve da "turma" (contas + grupo de até ~30 pessoas). O Firebase só é
    carregado (import dinâmico) quando a pessoa usa a turma: quem joga sozinho
@@ -7,7 +8,7 @@ import { cloudConfig } from "./config";
 
 export type CloudPhase = "off" | "loading" | "signedOut" | "noGroup" | "claim" | "on" | "error";
 
-export interface CloudPerson { pid: string; name: string; photo?: string | null; uid?: string | null }
+export interface CloudPerson { pid: string; name: string; photo?: string | null; color?: ColorId | null; uid?: string | null }
 export interface FeedItem {
   id: string; game: string; date: string; type: string; outcome?: string; by?: string; byName?: string; createdAt: string;
   people: { pid: string; name: string; position?: number | null; score?: number | null }[];

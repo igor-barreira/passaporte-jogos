@@ -54,7 +54,7 @@ export function HomeScreen() {
       <a href="#/perfil" className="block relative overflow-hidden rounded-2xl bg-navy text-tint p-5 md:p-6 pixel-box">
         <img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="absolute -right-6 -bottom-8 w-44 h-44 object-contain opacity-[0.12]" />
         <div className="relative flex items-center gap-4">
-          <Avatar player={d.me} size={64} />
+          <Avatar player={d.me} size={64} halo />
           <div className="min-w-0">
             <div className="text-[11px] uppercase tracking-[0.18em] text-tint/85">Titular · nível {d.level.index}</div>
             <div className="display text-[34px] leading-none truncate">{d.me.name}</div>

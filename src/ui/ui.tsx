@@ -5,6 +5,7 @@ import { X, Camera, Plus, Minus, ImagePlus, Loader2 } from "lucide-react";
 import { onPhotosChange, photosVersion, photoUrl, compressImage, putPhoto } from "../lib/db";
 import { toneFor, initials, cls, seedHash } from "../lib/util";
 import { useStore } from "../store/store";
+import { THEMES } from "../lib/theme";
 import type { Game, Player } from "../lib/types";
 
 /* ------------------------------ fotos ------------------------------ */
@@ -14,10 +15,17 @@ export function usePhoto(id?: string | null) {
   return photoUrl(id);
 }
 
-export function Avatar({ player, size = 36, ring }: { player?: Pick<Player, "name" | "photo"> | null; size?: number; ring?: boolean }) {
+/** Foto da pessoa, com borda fina na cor que ela escolheu. halo = contorno claro por fora, para a borda
+ *  aparecer quando o fundo é da mesma cor (cartão do Início). */
+export function Avatar({ player, size = 36, ring, halo }: { player?: Pick<Player, "name" | "photo" | "color"> | null; size?: number; ring?: boolean; halo?: boolean }) {
   const url = usePhoto(player?.photo);
   const t = toneFor(player?.name || "?");
-  const style = { width: size, height: size, fontSize: size * 0.38 };
+  const theme = player?.color ? THEMES[player.color] : null;
+  const style = {
+    width: size, height: size, fontSize: size * 0.38,
+    ...(theme && { border: `${size >= 60 ? 3 : size >= 30 ? 2 : 1.5}px solid ${theme.mark ?? theme.fill}` }),
+    ...(theme && halo && { boxShadow: "0 0 0 2px var(--color-card)" }),
+  };
   return url ? (
     <img src={url} alt="" className={cls("rounded-full object-cover shrink-0", ring && "ring-2 ring-card")} style={style} />
   ) : (
