@@ -31,6 +31,9 @@ export function MatchDetail({ id }: { id: string }) {
   const n = (d.byGame.get(m.gameId) ?? []).findIndex((x) => x.id === m.id) + 1;
   const parts = m.participants.slice().sort((a, b) => (Number(a.position) || 99) - (Number(b.position) || 99));
   const ws = new Set(winners(m));
+  const myUid = useCloud.getState().uid;
+  const received = !!m.by && !!m.origemU && m.by !== myUid;
+  const shared = !received && !!myUid && m.participants.some((p) => d.playerById.get(p.playerId)?.conta);
   const batch = m.batchId ? s.matches.filter((x) => x.batchId === m.batchId) : [];
 
   return (
@@ -43,7 +46,7 @@ export function MatchDetail({ id }: { id: string }) {
         <div className="flex items-center">
           <button className="btn btn-ghost !px-2" onClick={() => shareMatchCard([m], s).catch(() => showToast("Não deu para gerar a imagem", "warn"))}><Share2 size={18} /> Compartilhar</button>
           <div className="flex-1" />
-          <ConfirmButton icon={<Trash2 size={17} />} label="Excluir" confirmLabel="Excluir partida" onConfirm={() => { close(); actions.deleteMatches([m.id]); }} />
+          <ConfirmButton icon={<Trash2 size={17} />} label={received ? "Tirar" : "Excluir"} confirmLabel={received ? "Tirar do meu passaporte" : shared ? "Excluir para todos" : "Excluir partida"} onConfirm={() => { close(); actions.deleteMatches([m.id]); }} />
         </div>
       </div>
     }>

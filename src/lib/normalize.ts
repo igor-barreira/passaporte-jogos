@@ -29,7 +29,7 @@ function game(g: Any): Game {
   };
 }
 function player(p: Any): Player {
-  return { id: p.id, name: str(p.name, "Jogador") || "Jogador", photo: photoId(p.photo), color: colorId(p.color), archived: !!p.archived, createdAt: isoDay(p.createdAt), u: numOr(p.u, 0) };
+  return { id: p.id, name: str(p.name, "Jogador") || "Jogador", photo: photoId(p.photo), color: colorId(p.color), archived: !!p.archived, ...(typeof p.conta === "string" && p.conta ? { conta: p.conta, usuario: typeof p.usuario === "string" ? p.usuario : null } : {}), createdAt: isoDay(p.createdAt), u: numOr(p.u, 0) };
 }
 function participant(p: Any): Participant | null {
   if (!p || typeof p.playerId !== "string") return null;
@@ -45,8 +45,10 @@ function match(m: Any): Match | null {
     type, outcome: m.outcome === "vitoria" || m.outcome === "derrota" ? m.outcome : type === "competitivo" ? undefined : "derrota",
     participants, expansionIds: strArr(m.expansionIds), notes: str(m.notes), tags: strArr(m.tags), photos: strArr(m.photos).filter((x) => !x.startsWith("data:")),
     batchId: typeof m.batchId === "string" ? m.batchId : undefined, duration: numOrNull(m.duration), createdAt: str(m.createdAt, new Date().toISOString()), u: numOr(m.u, 0),
+    ...(typeof m.by === "string" && m.by ? { by: m.by, byName: str(m.byName) } : {}), ...(numOrNull(m.origemU) ? { origemU: Number(m.origemU) } : {}),
   };
 }
+export const cleanMatch = (m: Any): Match | null => (hasId(m) ? match(m) : null);
 function wish(w: Any): WishItem {
   return { id: w.id, name: str(w.name, "Jogo") || "Jogo", priority: ["alta", "media", "baixa"].includes(w.priority) ? w.priority : "media", notes: str(w.notes), createdAt: isoDay(w.createdAt), u: numOr(w.u, 0) };
 }

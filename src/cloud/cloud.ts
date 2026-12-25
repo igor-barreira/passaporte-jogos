@@ -2,16 +2,21 @@ import { create } from "zustand";
 import { cloudConfig } from "./config";
 import type { ColorId } from "../lib/theme";
 
-/* Estado leve da conta e da "turma" (grupo de até ~30 pessoas). O Firebase só é
+/* Estado leve da conta e dos amigos (@usuário, marcações, turmas). O Firebase só é
    carregado (import dinâmico) quando a pessoa entra na conta. Toda conta salva o
-   passaporte na nuvem: quem não tem turma usa um grupo pessoal, só dela. */
+   passaporte na nuvem (engine.ts); jogar com amigos fica em social.ts. */
 
-export type CloudPhase = "off" | "loading" | "signedOut" | "noGroup" | "claim" | "on" | "error";
+export type CloudPhase = "off" | "loading" | "signedOut" | "on" | "error";
 
-export interface CloudPerson { pid: string; name: string; photo?: string | null; color?: ColorId | null; uid?: string | null }
+export type Marcar = "todos" | "aprovar" | "ninguem";
+/** Cartão público de uma conta. */
+export interface Perfil { uid: string; usuario: string; nome: string; cor: ColorId | null; foto: string | null; fotoId: string | null; marcar: Marcar }
+/** Partida em que me marcaram e que espera a minha autorização. */
+export interface Marcacao { id: string; autor: string; autorNome: string; autorUsuario: string; jogo: string; date: string; pessoas: string[]; resultado: string }
+export interface Turma { id: string; nome: string; criadoPor: string; membros: Perfil[]; total: number; feed: FeedItem[] }
 export interface FeedItem {
   id: string; game: string; date: string; type: string; outcome?: string; by?: string; byName?: string; createdAt: string;
-  people: { pid: string; name: string; position?: number | null; score?: number | null }[];
+  people: { uid: string | null; name: string; position?: number | null; score?: number | null }[];
 }
 
 interface CloudState {
@@ -19,27 +24,24 @@ interface CloudState {
   phase: CloudPhase;
   uid: string | null;
   email: string | null;
-  groupId: string | null;
-  groupName: string;
-  myPid: string | null;
-  /** grupo pessoal: conta salva na nuvem, mas ainda sem turma */
-  personal: boolean;
   /** última vez em que tudo deste aparelho estava confirmado na nuvem (0 = ainda não) */
   savedAt: number;
-  people: CloudPerson[];
-  feed: FeedItem[];
-  /** pessoas sem conta que a nova conta pode "assumir" */
-  claimable: CloudPerson[];
+  /** amigos: "indisponivel" = o servidor ainda não aceita esta parte */
+  social: "off" | "loading" | "on" | "indisponivel";
+  perfil: Perfil | null;
+  pendentes: Marcacao[];
+  turmas: Turma[];
+  bloqueados: { uid: string; usuario: string }[];
   err: string;
   busy: boolean;
 }
 
 export const useCloud = create<CloudState>(() => ({
-  configured: !!cloudConfig(), phase: cloudConfig() ? "loading" : "off", uid: null, email: null, groupId: null, groupName: "",
-  myPid: null, personal: false, savedAt: 0, people: [], feed: [], claimable: [], err: "", busy: false,
+  configured: !!cloudConfig(), phase: cloudConfig() ? "loading" : "off", uid: null, email: null,
+  savedAt: 0, social: "off", perfil: null, pendentes: [], turmas: [], bloqueados: [], err: "", busy: false,
 }));
 
-const LS_ACTIVE = "pj-cloud", LS_INVITE = "pj-invite";
+const LS_ACTIVE = "pj-cloud", LS_INVITE = "pj-invite", LS_FRIEND = "pj-amigo";
 export const cloudActive = () => useCloud.getState().phase === "on";
 
 type Engine = typeof import("./engine");
@@ -49,11 +51,23 @@ const eng = () => (engine ??= import("./engine"));
 /** Liga o motor se a pessoa já usou a turma neste aparelho, ou se chegou por convite. */
 export function cloudBoot() {
   if (!cloudConfig()) return;
-  const m = location.hash.match(/^#\/entrar\/([\w-]+)/);
-  if (m) { localStorage.setItem(LS_INVITE, m[1]); history.replaceState(null, "", location.pathname + location.search + "#/turma"); }
-  if (localStorage.getItem(LS_ACTIVE) || localStorage.getItem(LS_INVITE)) startCloud();
+  takeLink();
+  addEventListener("hashchange", () => { if (takeLink() && useCloud.getState().phase === "on") void social((e) => e.tryPending()); });
+  if (localStorage.getItem(LS_ACTIVE) || pendingInvite() || pendingFriend()) startCloud();
   else useCloud.setState({ phase: "signedOut" });
 }
+/** Convite de turma (#/entrar/<id>) ou link de amigo (#/u/<usuário>): guarda até a pessoa entrar na conta. */
+function takeLink() {
+  const t = location.hash.match(/^#\/entrar\/([\w-]+)/), u = location.hash.match(/^#\/u\/([\w.]+)/);
+  if (!t && !u) return false;
+  if (t) localStorage.setItem(LS_INVITE, t[1]);
+  if (u) localStorage.setItem(LS_FRIEND, u[1]);
+  history.replaceState(null, "", location.pathname + location.search + "#/turma");
+  dispatchEvent(new HashChangeEvent("hashchange"));
+  return true;
+}
+export const pendingFriend = () => localStorage.getItem(LS_FRIEND);
+export const clearFriend = () => localStorage.removeItem(LS_FRIEND);
 export const pendingInvite = () => localStorage.getItem(LS_INVITE);
 export const clearInvite = () => localStorage.removeItem(LS_INVITE);
 export const markActive = (on: boolean) => (on ? localStorage.setItem(LS_ACTIVE, "1") : localStorage.removeItem(LS_ACTIVE));
@@ -92,17 +106,22 @@ export const cloud = {
   signInGoogle: googleNow,
   resetPassword: (email: string) => run((e) => e.resetPassword(email)),
   signOut: () => run((e) => e.signOutAll()),
-  createGroup: (name: string) => run((e) => e.createGroup(name)),
-  joinGroup: (gidOrLink: string) => run((e) => e.joinGroup(gidOrLink)),
-  claim: (pid: string | null) => run((e) => e.claim(pid)),
-  renameGroup: (name: string) => run((e) => e.renameGroup(name)),
-  flush: () => run((e) => e.flushNow()),
 };
 
-export const inviteLink = () => {
-  const g = useCloud.getState().groupId;
-  return g ? `${location.origin}${location.pathname}#/entrar/${g}` : "";
-};
+/** Ações com amigos. Erros viram mensagem pronta para mostrar (`friendly`). */
+export async function social<T>(fn: (e: typeof import("./social")) => Promise<T>): Promise<T> {
+  try { return await fn((await eng()).social); }
+  catch (e) { throw new Error(navigator.onLine ? friendly(e) : "Sem internet agora. Tente de novo quando a conexão voltar."); }
+}
+
+const home = () => `${location.origin}${location.pathname}`;
+export const inviteLink = (id: string) => `${home()}#/entrar/${id}`;
+export const friendLink = (usuario: string) => `${home()}#/u/${usuario}`;
+/** Compartilhar no celular; no computador, copia. Devolve true se copiou. */
+export async function shareLink(text: string, url: string) {
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: "Passaporte de Jogos", text, url }); } catch { /* cancelado */ } return false; }
+  await navigator.clipboard.writeText(url); return true;
+}
 
 function friendly(e: unknown): string {
   const code = (e as { code?: string })?.code || "";
@@ -122,7 +141,7 @@ function friendly(e: unknown): string {
     "auth/cancelled-popup-request": "Login com Google cancelado.",
     "auth/account-exists-with-different-credential": "Esse e-mail já tem conta com senha. Entre com e-mail e senha.",
     "auth/unauthorized-domain": "Este endereço não está liberado para login com Google.",
-    "permission-denied": "Sem permissão (o convite pode estar errado).",
+    "permission-denied": "O servidor não permitiu essa ação.",
     "not-found": "Turma não encontrada. Confira o link do convite.",
   };
   return map[code] || (e as Error)?.message || "Algo deu errado.";

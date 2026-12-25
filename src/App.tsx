@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { UsersRound, Home, Library, NotebookPen, CircleUser, Plus, Users, BarChart3, Award, Bookmark, Settings, Search, Undo2, CloudOff } from "lucide-react";
+import { UsersRound, Home, Library, NotebookPen, CircleUser, Plus, Users, BarChart3, Award, Bookmark, Settings, Search, Undo2, CloudOff, Cloud } from "lucide-react";
 import { useStore } from "./store/store";
 import { useRoute, href, type Route } from "./store/router";
 import { useDerived } from "./store/derived";
@@ -15,7 +15,8 @@ import { PlayersScreen, PlayerScreen } from "./screens/Players";
 import { StatsScreen } from "./screens/Stats";
 import { AchievementsScreen } from "./screens/Achievements";
 import { SettingsScreen } from "./screens/Settings";
-import { TurmaScreen } from "./screens/Turma";
+import { AmigosScreen, TurmaScreen } from "./screens/Turma";
+import { ContaScreen } from "./screens/Conta";
 import { MatchWizard } from "./sheets/MatchWizard";
 import { MatchDetail, BatchDetail } from "./sheets/MatchDetail";
 import { MatchEdit } from "./sheets/MatchEdit";
@@ -30,7 +31,8 @@ const PRIMARY: { r: Route; label: string; icon: typeof Home }[] = [
   { r: { name: "perfil" }, label: "Perfil", icon: CircleUser },
 ];
 const SECONDARY: { r: Route; label: string; icon: typeof Home }[] = [
-  { r: { name: "turma" }, label: "Turma", icon: UsersRound },
+  { r: { name: "turma" }, label: "Jogar com amigos", icon: UsersRound },
+  { r: { name: "conta" }, label: "Minha conta", icon: Cloud },
   { r: { name: "jogadores" }, label: "Jogadores", icon: Users },
   { r: { name: "estatisticas" }, label: "Estatísticas", icon: BarChart3 },
   { r: { name: "conquistas" }, label: "Conquistas", icon: Award },
@@ -53,7 +55,7 @@ export default function App() {
   useEffect(() => { document.querySelector("main")?.scrollTo?.(0, 0); window.scrollTo(0, 0); }, [route.name, (route as { id?: string }).id]);
 
   if (!ready) return <Splash />;
-  if (!onboardingDone) return <>{route.name === "turma" ? <TurmaScreen standalone /> : <Onboarding />}<ToastHost /></>;
+  if (!onboardingDone) return <>{route.name === "turma" ? <AmigosScreen standalone /> : route.name === "conta" ? <ContaScreen standalone /> : <Onboarding />}<ToastHost /></>;
   return (
     <div className="min-h-dvh md:flex">
       <Sidebar route={route} />
@@ -81,7 +83,8 @@ function Screen({ route }: { route: Route }) {
     case "estatisticas": return <StatsScreen />;
     case "conquistas": return <AchievementsScreen />;
     case "config": return <SettingsScreen />;
-    case "turma": return <TurmaScreen />;
+    case "turma": return route.id ? <TurmaScreen id={route.id} /> : <AmigosScreen />;
+    case "conta": return <ContaScreen />;
   }
 }
 
@@ -132,7 +135,7 @@ function BottomNav({ route }: { route: Route }) {
   const cur = section(route);
   const [a, b, c, d] = PRIMARY;
   const tab = (x: (typeof PRIMARY)[number]) => {
-    const active = cur === keyOf(x.r) || (x.r.name === "perfil" && ["jogadores", "estatisticas", "conquistas", "config"].includes(cur));
+    const active = cur === keyOf(x.r) || (x.r.name === "perfil" && ["jogadores", "estatisticas", "conquistas", "config", "turma", "conta"].includes(cur));
     return (
       <a key={x.label} href={href(x.r)} className={cls("flex flex-col items-center justify-center gap-1 min-h-14 text-[11px] font-semibold transition-colors", active ? "text-tint" : "text-on/75")}>
         <x.icon size={22} strokeWidth={active ? 2.1 : 1.7} />{x.label}

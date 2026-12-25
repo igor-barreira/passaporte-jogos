@@ -11,7 +11,7 @@ import { byDateDesc, ME } from "../lib/stats";
 import { MILESTONES } from "../lib/achievements";
 import type { Match, Participant, ResultType, Player } from "../lib/types";
 import { shareMatchCard } from "../lib/shareCard";
-import { useCloud } from "../cloud/cloud";
+import { useCloud, social } from "../cloud/cloud";
 
 type Step = "jogo" | "jogadores" | "resultado" | "detalhes";
 
@@ -80,8 +80,17 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
     setQ(""); pickGame(g.id);
   };
   const togglePlayer = (id: string) => setPlayers((ps) => (ps.includes(id) ? ps.filter((x) => x !== id) : [...ps, id]));
-  const addNewPlayer = () => {
-    const name = newPlayer.trim(); if (!name) return;
+  const [finding, setFinding] = useState(false);
+  const addNewPlayer = async () => {
+    const name = newPlayer.trim(); if (!name || finding) return;
+    if (name.startsWith("@")) { // amigo com conta: busca pelo usuário
+      const cl = useCloud.getState();
+      if (cl.phase !== "on" || !cl.perfil) { showToast(cl.phase !== "on" ? "Entre na sua conta para marcar pelo @" : "Escolha antes o seu @usuário, em Minha conta", "warn"); return; }
+      setFinding(true);
+      try { const f = await social((e) => e.addFriend(name)); setPlayers((ps) => (ps.includes(f.id) ? ps : [...ps, f.id])); setNewPlayer(""); }
+      catch (e) { showToast((e as Error).message, "warn"); } finally { setFinding(false); }
+      return;
+    }
     const existing = d.activePlayers.find((p) => normalize(p.name) === normalize(name));
     if (existing) { if (!players.includes(existing.id)) togglePlayer(existing.id); }
     else { const p: Player = { id: uid("player"), name, createdAt: todayISO(), u: 0 }; actions.addPlayers([p]); setPlayers((ps) => [...ps, p.id]); }
@@ -157,7 +166,7 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
 
       {dupe && dupeOk !== dupe.id && step !== "jogo" && (
         <div className="mb-4 rounded-2xl border border-gold/40 bg-gold/10 p-3.5 anim-pop" role="status">
-          <div className="font-semibold text-ink">{dupe.byName || "Alguém da turma"} já registrou esta partida</div>
+          <div className="font-semibold text-ink">{dupe.byName || "Alguém"} já registrou esta partida</div>
           <p className="text-sm text-muted mt-0.5">{game?.name} · {fmtDate(dupe.date)} · com {dupe.participants.map((p) => (p.playerId === ME ? "você" : d.playerById.get(p.playerId)?.name ?? "?")).join(", ")}. Ela já está no seu passaporte, não precisa registrar de novo.</p>
           <div className="flex gap-2 mt-2.5">
             <button className="btn btn-primary !min-h-10" onClick={() => { close(); setTimeout(() => open({ kind: "match", id: dupe.id }), 50); }}>Ver a partida</button>
@@ -233,15 +242,17 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
                   className={cls("relative flex flex-col items-center gap-1.5 rounded-2xl border p-3 transition-colors", on ? "border-accent ring-1 ring-accent bg-peach/50" : "border-line bg-card")}>
                   <span className={cls("transition-opacity", !on && "opacity-55")}><Avatar player={p} size={48} /></span>
                   <span className="text-sm font-medium truncate max-w-full">{p.id === ME ? "Você" : p.name}</span>
+                  {p.usuario && <span className="text-[11px] text-muted truncate max-w-full -mt-1">@{p.usuario}</span>}
                   {on && <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-navy text-on flex items-center justify-center anim-pop"><Check size={13} strokeWidth={3} /></span>}
                 </button>
               );
             })}
           </div>
           <div className="flex gap-2 mt-4">
-            <input className="input" placeholder="Nova pessoa" value={newPlayer} onChange={(e) => setNewPlayer(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addNewPlayer()} />
-            <button className="btn btn-outline shrink-0" onClick={addNewPlayer} disabled={!newPlayer.trim()}><Plus size={18} /> Adicionar</button>
+            <input className="input" placeholder="Nome ou @usuário" autoCapitalize="none" autoCorrect="off" value={newPlayer} onChange={(e) => setNewPlayer(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addNewPlayer()} />
+            <button className="btn btn-outline shrink-0" onClick={addNewPlayer} disabled={!newPlayer.trim() || finding}><Plus size={18} /> {finding ? "Buscando…" : "Adicionar"}</button>
           </div>
+          {players.some((id) => d.playerById.get(id)?.conta) && <p className="text-sm text-muted mt-3">Quem tem @ recebe esta partida no próprio passaporte.</p>}
           <p className="text-sm text-muted mt-3 flex items-center gap-1.5"><Users size={15} /> {players.length} jogador{players.length === 1 ? "" : "es"}{game && game.minPlayers > 0 && players.length > 0 && (players.length < game.minPlayers || players.length > game.maxPlayers) ? ` · o jogo indica ${game.minPlayers}–${game.maxPlayers}` : ""}</p>
         </div>
       )}

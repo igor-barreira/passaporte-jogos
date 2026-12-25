@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 export type Route =
   | { name: "inicio" } | { name: "colecao"; tab?: "jogos" | "quero" } | { name: "jogo"; id: string }
   | { name: "diario" } | { name: "perfil" } | { name: "jogadores" } | { name: "jogador"; id: string }
-  | { name: "estatisticas" } | { name: "conquistas" } | { name: "config" } | { name: "turma" };
+  | { name: "estatisticas" } | { name: "conquistas" } | { name: "config" } | { name: "turma"; id?: string } | { name: "conta" };
 
 export function parse(hash: string): Route {
   const [, a, b] = hash.replace(/^#/, "").split("/");
@@ -20,7 +20,9 @@ export function parse(hash: string): Route {
     case "estatisticas": return { name: "estatisticas" };
     case "conquistas": return { name: "conquistas" };
     case "config": return { name: "config" };
-    case "turma": case "entrar": return { name: "turma" };
+    case "turma": return b ? { name: "turma", id: decodeURIComponent(b) } : { name: "turma" };
+    case "entrar": case "u": return { name: "turma" };
+    case "conta": return { name: "conta" };
     default: return { name: "inicio" };
   }
 }
@@ -31,6 +33,7 @@ export function href(r: Route): string {
     case "colecao": return r.tab === "quero" ? "#/colecao/quero" : "#/colecao";
     case "jogo": return `#/jogo/${encodeURIComponent(r.id)}`;
     case "jogador": return `#/jogador/${encodeURIComponent(r.id)}`;
+    case "turma": return r.id ? `#/turma/${encodeURIComponent(r.id)}` : "#/turma";
     default: return `#/${r.name}`;
   }
 }

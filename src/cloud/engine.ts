@@ -1,7 +1,8 @@
-/* Motor da conta e da turma (Firebase). Carregado só quando a pessoa entra na conta.
+/* Motor da conta (Firebase). Carregado só quando a pessoa entra na conta.
 
-   Toda conta tem um grupo. Quem não está numa turma ganha um grupo PESSOAL (`pessoal: true`,
-   só ela dentro), criado no primeiro login: é assim que o passaporte fica salvo na nuvem.
+   Toda conta tem um grupo PESSOAL (`pessoal: true`, só ela dentro), criado no primeiro login:
+   é assim que o passaporte fica salvo na nuvem. Amigos, @usuário e turmas ficam em social.ts.
+   Contas do modelo antigo (grupo dividido com a turma) são movidas em `moveToPersonal`.
 
    Firestore:
      usuarios/{uid}                 { grupo, pessoa, nome, email }
@@ -21,10 +22,12 @@ import {
 } from "firebase/auth";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, connectFirestoreEmulator,
-  doc, getDoc, setDoc, updateDoc, arrayUnion, collection, onSnapshot, writeBatch, runTransaction, type Firestore, type Unsubscribe,
+  doc, getDoc, setDoc, collection, onSnapshot, writeBatch, runTransaction, type Firestore, type Unsubscribe,
 } from "firebase/firestore";
 import { cloudConfig, USE_EMULATOR } from "./config";
-import { useCloud, markActive, pendingInvite, clearInvite, type CloudPerson, type FeedItem } from "./cloud";
+import { useCloud, markActive } from "./cloud";
+import { startSocial, stopSocial, schedule as socialChanged } from "./social";
+export * as social from "./social";
 import { useStore } from "../store/store";
 import type { State, Match, Game, Player, WishItem, Participant } from "../lib/types";
 import { mergeStates } from "../lib/merge";
@@ -38,13 +41,13 @@ import { getPhotoBlob, putPhoto, blobToDataUrl, dataUrlToBlob, compressImage, se
 
 /* ------------------------------ tipos remotos ------------------------------ */
 
-interface RPerson { nome: string; foto?: string | null; cor?: string | null; uid?: string | null; u: number; apagado?: boolean; criadoPor?: string }
+interface RPerson { nome: string; foto?: string | null; cor?: string | null; uid?: string | null; conta?: string | null; usuario?: string | null; u: number; apagado?: boolean; criadoPor?: string }
 interface RPart { pessoa: string; position?: number | null; score?: number | null; mvp?: boolean }
 interface RMatch {
   jogo: string; modo?: string | null; expansoes?: string[]; date: string; time?: string; location?: string;
   type: Match["type"]; outcome?: Match["outcome"] | null; participantes: RPart[]; pessoas: string[];
   notes?: string; tags?: string[]; fotos?: string[]; batchId?: string | null; duration?: number | null;
-  createdAt: string; by?: string; byName?: string; u: number; apagado?: boolean;
+  createdAt: string; by?: string; byName?: string; origemU?: number | null; u: number; apagado?: boolean;
 }
 interface RPriv {
   games: Game[]; wishlist: WishItem[]; categories: string[]; catU: Record<string, number>;
@@ -95,7 +98,7 @@ export function start() {
   }
   setRemotePhotoLoader(loadRemotePhoto);
   onAuthStateChanged(auth, (u) => { onUser(u).catch(fail); });
-  useStore.subscribe((st, prev) => { if (st.ready && st.s !== prev.s && gid && myPid) schedulePush(); });
+  useStore.subscribe((st, prev) => { if (st.ready && st.s !== prev.s && gid && myPid) { schedulePush(); socialChanged(); } });
   addEventListener("pagehide", () => { if (gid) pushNow(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && gid) pushNow(); });
   // entrou sem internet: tenta de novo quando ela voltar
@@ -105,21 +108,16 @@ export function start() {
 const fail = (e: unknown) => set({ phase: "error", err: navigator.onLine ? (e as Error).message : "Sem internet agora. Seus dados estão no aparelho e vão para a nuvem quando a conexão voltar." });
 
 async function onUser(u: User | null) {
-  stopListeners();
+  stopListeners(); stopSocial();
   me = u;
   gid = myPid = null;
-  if (!u) { set({ phase: "signedOut", uid: null, email: null, groupId: null, myPid: null, personal: false, savedAt: 0, people: [], feed: [] }); return; }
+  if (!u) { set({ phase: "signedOut", uid: null, email: null, savedAt: 0 }); return; }
   markActive(true);
   set({ uid: u.uid, email: u.email, phase: "loading", err: "", savedAt: 0 });
   await claimDevice(u.uid);
   const snap = await getDoc(doc(db, "usuarios", u.uid));
   const info = snap.data() as { grupo?: string; pessoa?: string } | undefined;
   if (info?.grupo && info.pessoa) { await enterGroup(info.grupo, info.pessoa); return; }
-  const inv = pendingInvite();
-  if (inv) {
-    try { await joinGroup(inv); return; }
-    catch (e) { if ((e as { code?: string }).code !== "not-found") throw e; useStore.getState().showToast("Convite não encontrado", "warn"); }
-  }
   await openPersonal(u);
 }
 
@@ -140,18 +138,33 @@ async function claimDevice(id: string) {
 }
 
 /** Conta sem turma: cria o grupo pessoal, uma vez só (mesmo com dois aparelhos entrando juntos). */
-async function openPersonal(u: User) {
+async function openPersonal(u: User, from?: string) {
   const userRef = doc(db, "usuarios", u.uid);
   const fresh = newId("turma").replace(/_/g, "-") + Math.random().toString(36).slice(2, 12);
   const pid = `pessoa_${u.uid}`;
   const cur = await runTransaction(db, async (t) => {
     const d = (await t.get(userRef)).data() as { grupo?: string; pessoa?: string } | undefined;
-    if (d?.grupo && d.pessoa) return { g: d.grupo, p: d.pessoa, novo: false };
+    if (d?.grupo && d.pessoa && d.grupo !== from) return { g: d.grupo, p: d.pessoa, novo: false };
     t.set(doc(db, "grupos", fresh), { nome: "Meu passaporte", pessoal: true, membros: [u.uid], criadoPor: u.uid, criadoEm: new Date().toISOString() });
     t.set(userRef, { grupo: fresh, pessoa: pid, email: u.email ?? "" }, { merge: true });
     return { g: fresh, p: pid, novo: true };
   });
-  if (cur.novo) await becomePerson(cur.g, null); else await enterGroup(cur.g, cur.p);
+  if (cur.novo) await becomePerson(cur.g); else await enterGroup(cur.g, cur.p);
+}
+
+/** Modelo antigo: o passaporte ficava dentro da turma. Passa para um grupo só da conta, com tudo. */
+async function moveToPersonal(from: string) {
+  for (const id of referencedPhotos(useStore.getState().s)) if (!(await getPhotoBlob(id))) await loadRemotePhoto(id).catch(() => null);
+  await openPersonal(me!, from);
+}
+
+async function becomePerson(g: string) {
+  const local = useStore.getState().s;
+  const name = signUpName || me!.displayName || local.profile.name || "Eu";
+  const p = `pessoa_${me!.uid}`, meLocal = local.players.find((x) => x.id === ME);
+  await setDoc(doc(db, "grupos", g, "pessoas", p), { nome: local.onboardingDone ? meLocal?.name || name : name, foto: meLocal?.photo ?? null, cor: meLocal?.color ?? undefined, uid: me!.uid, u: tick(), criadoPor: me!.uid });
+  await setDoc(doc(db, "usuarios", me!.uid), { nome: name, email: me!.email ?? "" }, { merge: true });
+  await enterGroup(g, p);
 }
 
 /* ------------------------------ conta ------------------------------ */
@@ -176,88 +189,16 @@ export async function signInGoogle() {
 export async function resetPassword(email: string) { await sendPasswordResetEmail(auth, email.trim()); }
 export async function signOutAll() { await pushNow(); markActive(false); await signOut(auth); }
 
-/* ------------------------------ turma ------------------------------ */
-
-export async function createGroup(name: string) {
-  if (!me) throw new Error("Entre na sua conta primeiro.");
-  // o grupo pessoal vira a turma: tudo que já está nele continua no lugar
-  if (gid && personal) { await updateDoc(doc(db, "grupos", gid), { nome: name.trim() || "Turma", pessoal: false }); return; }
-  const g = newId("turma").replace(/_/g, "-");
-  await setDoc(doc(db, "grupos", g), { nome: name.trim() || "Turma", membros: [me.uid], criadoPor: me.uid, criadoEm: new Date().toISOString() });
-  await becomePerson(g, null);
-}
-
-export async function joinGroup(gidOrLink: string) {
-  if (!me) throw new Error("Entre na sua conta primeiro.");
-  const g = (gidOrLink.match(/entrar\/([\w-]+)/)?.[1] ?? gidOrLink).trim();
-  const ref = doc(db, "grupos", g);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) { clearInvite(); throw Object.assign(new Error("Turma não encontrada."), { code: "not-found" }); }
-  const data = snap.data() as { membros: string[] };
-  // saindo do grupo pessoal: traz as fotos para o aparelho, para irem junto para a turma
-  if (gid && gid !== g) {
-    for (const id of referencedPhotos(useStore.getState().s)) if (!(await getPhotoBlob(id))) await loadRemotePhoto(id).catch(() => null);
-  }
-  stopListeners();
-  if (!data.membros.includes(me.uid)) await updateDoc(ref, { membros: arrayUnion(me.uid) });
-  clearInvite();
-  // pessoas da turma sem conta: a nova conta pode ser uma delas (ex.: "Luísa" já marcada em partidas)
-  gid = g;
-  const all = await new Promise<CloudPerson[]>((res) => {
-    const un = onSnapshot(collection(db, "grupos", g, "pessoas"), (qs) => {
-      un(); res(qs.docs.map((d) => ({ pid: d.id, ...(d.data() as RPerson) })).filter((p) => !p.apagado).map((p) => ({ pid: p.pid, name: p.nome, photo: p.foto ?? null, uid: p.uid ?? null })));
-    }, () => res([]));
-  });
-  const mine = all.find((p) => p.uid === me!.uid);
-  if (mine) { await linkUser(g, mine.pid); await enterGroup(g, mine.pid); return; }
-  const free = all.filter((p) => !p.uid);
-  if (free.length) { set({ phase: "claim", claimable: free, groupId: g }); return; }
-  await becomePerson(g, null);
-}
-
-/** Depois de entrar: assumir uma pessoa já marcada (pid) ou criar uma nova (null). */
-export async function claim(pid: string | null) {
-  const g = useCloud.getState().groupId;
-  if (!g) return;
-  await becomePerson(g, pid);
-}
-
-async function becomePerson(g: string, pid: string | null) {
-  const local = useStore.getState().s;
-  const name = signUpName || me!.displayName || local.profile.name || "Eu";
-  const t = tick();
-  let p = pid;
-  const cor = local.players.find((x) => x.id === ME)?.color ?? undefined;
-  if (p) await setDoc(doc(db, "grupos", g, "pessoas", p), { uid: me!.uid, cor, u: t }, { merge: true });
-  else {
-    p = `pessoa_${me!.uid}`;
-    const meLocal = local.players.find((x) => x.id === ME);
-    await setDoc(doc(db, "grupos", g, "pessoas", p), { nome: local.onboardingDone ? meLocal?.name || name : name, foto: meLocal?.photo ?? null, cor, uid: me!.uid, u: t, criadoPor: me!.uid });
-  }
-  await linkUser(g, p);
-  set({ claimable: [] });
-  await enterGroup(g, p);
-}
-
-async function linkUser(g: string, p: string) {
-  await setDoc(doc(db, "usuarios", me!.uid), { grupo: g, pessoa: p, nome: signUpName || me!.displayName || "", email: me!.email ?? "" }, { merge: true });
-}
-
-export async function renameGroup(name: string) {
-  if (gid) await updateDoc(doc(db, "grupos", gid), { nome: name.trim() });
-}
-
 async function enterGroup(g: string, p: string) {
   stopListeners();
   gid = g; myPid = p;
   ready = { ...NOT_READY }; fresh = { people: false, matches: false, priv: false }; personal = false;
   people.clear(); matches.clear(); priv = null; privJson = "";
-  set({ groupId: g, myPid: p, phase: "loading", savedAt: 0 });
+  set({ phase: "loading", savedAt: 0 });
   subs.push(onSnapshot(doc(db, "grupos", g), (d) => {
-    const x = d.data() as { nome?: string; pessoal?: boolean; membros?: string[] } | undefined;
+    const x = d.data() as { pessoal?: boolean; membros?: string[] } | undefined;
     if (!x) return;
     personal = !!x.pessoal && (x.membros?.length ?? 1) <= 1;
-    set({ groupName: x.pessoal && !personal ? "Turma" : x.nome ?? "Turma", personal });
     if (!ready.group) { ready.group = true; scheduleApply(); }
   }, onListenError));
   // Vazio vindo do cache não quer dizer "não há nada na conta": espera o servidor responder.
@@ -287,7 +228,7 @@ let wasFresh = false;
 function onRemote() {
   scheduleApply();
   const now = isFresh();
-  if (now && !wasFresh) schedulePush(600);
+  if (now && !wasFresh) { schedulePush(600); socialChanged(); }
   wasFresh = now;
 }
 
@@ -304,13 +245,13 @@ function scheduleApply() {
 
 const slug = (s: string) => normalize(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "jogo";
 
+let moving = false;
 function applyRemote() {
   if (!gid || !myPid) return;
   const st = useStore.getState();
   let local = st.s;
-  const g0 = gid, p0 = myPid;
 
-  // primeira vez nesta turma: as pessoas do aparelho com o mesmo nome viram as da turma
+  // primeira vez neste aparelho: as pessoas com o mesmo nome viram as da conta
   local = adoptLocalPeople(local);
   if (newDevice) { local = adoptLocalGames(local); newDevice = false; }
 
@@ -322,14 +263,11 @@ function applyRemote() {
     if (useStore.getState().s === st.s) useStore.getState().replace(merged, undefined, true);
     else scheduleApply();
   }
-  publish();
   if (useCloud.getState().phase !== "on") {
+    if (!personal) { if (isFresh() && !moving) { moving = true; moveToPersonal(gid).catch(fail).finally(() => { moving = false; }); } return; }
     set({ phase: "on" });
     schedulePush(300);
-    if (personal) {
-      const inv = pendingInvite();
-      if (inv) { joinGroup(inv).catch((e) => { set({ err: (e as Error).message }); if (me && gid) enterGroup(g0, p0).catch(fail); }); return; }
-    }
+    startSocial(db, me!.uid, () => !!gid && isFresh() && useCloud.getState().phase === "on");
     // entrou pela capa: vai para o passaporte que voltou da nuvem (ou para a criação, se a conta é nova)
     if (!hadPassport) location.hash = "#/";
   }
@@ -369,6 +307,9 @@ function adoptLocalGames(s: State): State {
   };
 }
 
+/** Conta ligada à pessoa (no modelo antigo, quem tinha conta na turma vinha em `uid`). */
+const contaDe = (p: RPerson) => { const c = p.conta ?? (p.uid && p.uid !== me?.uid ? p.uid : null); return c ? { conta: c, usuario: p.usuario ?? null } : {}; };
+
 function remoteAsLocal(local: State): State {
   const del: Record<string, number> = { ...(priv?.del ?? {}) };
   const hidden = priv?.hidden ?? {};
@@ -379,7 +320,7 @@ function remoteAsLocal(local: State): State {
     if (pid === myPid) return;
     if (p.apagado) { del[`players:${pid}`] = Math.max(del[`players:${pid}`] || 0, p.u); return; }
     const h = hidden[pid] || 0;
-    players.push({ id: pid, name: p.nome, photo: p.foto ?? null, color: colorId(p.cor), archived: h > 0, createdAt: todayISO(), u: Math.max(p.u, Math.abs(h)) });
+    players.push({ id: pid, name: p.nome, photo: p.foto ?? null, color: colorId(p.cor), archived: h > 0, ...contaDe(p), createdAt: todayISO(), u: Math.max(p.u, Math.abs(h)) });
   });
 
   // jogos: a coleção da pessoa + os que só aparecem em partidas da turma ("já joguei")
@@ -399,7 +340,7 @@ function remoteAsLocal(local: State): State {
   const ms: Match[] = [];
   matches.forEach((r, id) => {
     if (r.apagado) { del[`matches:${id}`] = Math.max(del[`matches:${id}`] || 0, r.u); return; }
-    if (!r.pessoas?.includes(myPid!) && r.by !== me?.uid) return; // partidas de que a pessoa não participou ficam só no feed
+    if (!personal && !r.pessoas?.includes(myPid!) && r.by !== me?.uid) return; // partidas de que a pessoa não participou não são do passaporte dela
     const g = gameFor(r.jogo);
     ms.push({
       id, gameId: g.id, modeId: r.modo ? g.modes.find((x) => normalize(x.name) === normalize(r.modo!))?.id ?? null : null,
@@ -407,7 +348,7 @@ function remoteAsLocal(local: State): State {
       participants: r.participantes.map((p): Participant => ({ playerId: p.pessoa === myPid ? ME : p.pessoa, position: p.position ?? null, score: p.score ?? null, mvp: !!p.mvp })),
       expansionIds: (r.expansoes ?? []).map((n) => g.expansions.find((x) => normalize(x.name) === normalize(n))?.id).filter((x): x is string => !!x),
       notes: r.notes ?? "", tags: r.tags ?? [], photos: r.fotos ?? [], batchId: r.batchId ?? undefined, duration: r.duration ?? null,
-      createdAt: r.createdAt, by: r.by, byName: r.byName, u: r.u,
+      createdAt: r.createdAt, by: r.by, byName: r.byName, ...(r.origemU ? { origemU: r.origemU } : {}), u: r.u,
     });
   });
 
@@ -421,29 +362,12 @@ function remoteAsLocal(local: State): State {
   return out;
 }
 
-/** Lista de pessoas e feed da turma para a tela "Turma". */
-function publish() {
-  const ps: CloudPerson[] = [];
-  people.forEach((p, pid) => { if (!p.apagado) ps.push({ pid, name: p.nome, photo: p.foto ?? null, color: colorId(p.cor), uid: p.uid ?? null }); });
-  ps.sort((a, b) => (b.uid ? 1 : 0) - (a.uid ? 1 : 0) || a.name.localeCompare(b.name, "pt-BR"));
-  const nameOf = (pid: string) => people.get(pid)?.nome ?? "?";
-  const feed: FeedItem[] = [];
-  matches.forEach((r, id) => {
-    if (r.apagado) return;
-    feed.push({ id, game: r.jogo, date: r.date, type: r.type, outcome: r.outcome ?? undefined, by: r.by, byName: r.byName, createdAt: r.createdAt,
-      people: r.participantes.map((p) => ({ pid: p.pessoa, name: nameOf(p.pessoa), position: p.position, score: p.score })) });
-  });
-  feed.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.createdAt < b.createdAt ? 1 : -1));
-  set({ people: ps, feed: feed.slice(0, 120) });
-}
-
 /* ------------------------------ aparelho -> remoto ------------------------------ */
 
 function schedulePush(ms = 1200) {
   clearTimeout(pushTimer);
   pushTimer = setTimeout(pushNow, ms);
 }
-export async function flushNow() { await pushNow(); }
 
 /** JSON com chaves em ordem fixa: o Firestore devolve os campos em outra ordem. */
 const stable = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === "object" && !Array.isArray(x)
@@ -470,9 +394,9 @@ async function pushNow() {
     for (const p of s.players) {
       const pid = p.id === ME ? myPid : p.id;
       const r = people.get(pid);
-      const changed = !r || r.apagado ? true : (p.name !== r.nome || (p.photo ?? null) !== (r.foto ?? null) || (p.color ?? null) !== colorId(r.cor));
+      const changed = !r || r.apagado ? true : (p.name !== r.nome || (p.photo ?? null) !== (r.foto ?? null) || (p.color ?? null) !== colorId(r.cor) || (p.conta ?? null) !== (r.conta ?? null) || (p.usuario ?? null) !== (r.usuario ?? null));
       if (changed && p.u > (r?.u ?? -1)) {
-        const data: Partial<RPerson> = { nome: p.name, foto: p.photo ?? null, cor: p.color ?? null, u: p.u, apagado: false };
+        const data: Partial<RPerson> = { nome: p.name, foto: p.photo ?? null, cor: p.color ?? null, conta: p.conta ?? null, usuario: p.usuario ?? null, u: p.u, apagado: false };
         if (!r) { data.uid = p.id === ME ? me.uid : null; data.criadoPor = me.uid; }
         batch.set(doc(db, "grupos", g, "pessoas", pid), data, { merge: true }); n++;
       }
@@ -496,7 +420,7 @@ async function pushNow() {
         date: m.date, time: m.time ?? "", location: m.location ?? "", type: m.type, outcome: m.outcome ?? null,
         participantes: parts, pessoas: parts.map((p) => p.pessoa), notes: m.notes ?? "", tags: m.tags, fotos: m.photos,
         batchId: m.batchId ?? null, duration: m.duration ?? null, createdAt: m.createdAt,
-        by: m.by ?? r?.by ?? me.uid, byName: m.byName ?? r?.byName ?? (people.get(myPid)?.nome || me.displayName || ""), u: m.u, apagado: false,
+        by: m.by ?? r?.by ?? me.uid, byName: m.byName ?? r?.byName ?? (people.get(myPid)?.nome || me.displayName || ""), origemU: m.origemU ?? null, u: m.u, apagado: false,
       };
       batch.set(doc(db, "grupos", g, "partidas", m.id), data); n++;
     }

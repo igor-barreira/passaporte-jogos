@@ -67,7 +67,7 @@ export function Onboarding() {
           <button className="btn w-full bg-peach text-navy-ink min-h-13 text-base" onClick={() => setStep(1)}>Abrir meu passaporte <ArrowRight size={18} /></button>
           <div className="grid grid-cols-2 gap-2">
             <button className="btn !px-2 whitespace-nowrap text-peach/90 border border-peach/30 text-sm" onClick={() => fileRef.current?.click()}><Upload size={16} /> Tenho backup</button>
-            <a href="#/turma" className="btn !px-2 whitespace-nowrap text-peach/90 border border-peach/30 text-sm"><UsersRound size={16} /> Já tenho conta</a>
+            <a href="#/conta" className="btn !px-2 whitespace-nowrap text-peach/90 border border-peach/30 text-sm"><UsersRound size={16} /> Já tenho conta</a>
           </div>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;

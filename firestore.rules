@@ -1,37 +1,100 @@
 rules_version = '2';
-// Passaporte de Jogos: cada conta só mexe no próprio espaço; a turma (grupo) é
-// lida e escrita apenas por quem é membro. Entra na turma quem tem o link de convite.
+// Passaporte de Jogos. Cada conta só mexe no próprio espaço. Marcar um amigo = deixar uma
+// cópia da partida na caixa dele; ele decide quem pode (perfis.marcar) e pode bloquear.
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
     function isMember(gid) {
-      return signedIn() && request.auth.uid in get(/databases/$(db)/documents/grupos/$(gid)).data.membros;
+      return signedIn() && me() in get(/databases/$(db)/documents/grupos/$(gid)).data.membros;
+    }
+    function inTurma(tid) {
+      return signedIn() && me() in get(/databases/$(db)/documents/turmas/$(tid)).data.membros;
     }
 
     match /usuarios/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read, write: if signedIn() && me() == uid;
       match /{doc=**} {
-        allow read, write: if signedIn() && request.auth.uid == uid;
+        allow read, write: if signedIn() && me() == uid;
       }
     }
 
+    // passaporte de cada conta (grupo pessoal)
     match /grupos/{gid} {
-      // o id do grupo funciona como convite: quem tem o link vê o nome para entrar
       allow get: if signedIn();
       allow list: if false;
       allow create: if signedIn()
-        && request.resource.data.membros == [request.auth.uid]
-        && request.resource.data.criadoPor == request.auth.uid;
-      // membro pode renomear; quem não é membro só pode se incluir (até 30 pessoas)
-      allow update: if signedIn() && (
-        (isMember(gid) && request.resource.data.membros.hasAll(resource.data.membros))
-        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membros'])
-            && request.resource.data.membros == resource.data.membros.concat([request.auth.uid])
-            && request.resource.data.membros.size() <= 30)
-      );
-
+        && request.resource.data.membros == [me()]
+        && request.resource.data.criadoPor == me();
+      allow update: if signedIn() && isMember(gid)
+        && request.resource.data.membros == resource.data.membros;
       match /{colecao}/{id} {
         allow read, write: if isMember(gid);
+      }
+    }
+
+    // @usuário: um dono por nome
+    match /nomes/{nome} {
+      allow get: if signedIn();
+      allow list, update: if false;
+      allow create: if signedIn()
+        && nome.matches('^[a-z0-9][a-z0-9_.]{2,19}$')
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == me()
+        && getAfter(/databases/$(db)/documents/perfis/$(me())).data.usuario == nome;
+      allow delete: if signedIn() && resource.data.uid == me()
+        && getAfter(/databases/$(db)/documents/perfis/$(me())).data.usuario != nome;
+    }
+
+    // cartão público: só abre quem já tem o @ ou joga junto (não dá para listar)
+    match /perfis/{uid} {
+      allow get: if signedIn();
+      allow list, delete: if false;
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['usuario', 'nome', 'cor', 'foto', 'fotoId', 'marcar'])
+        && request.resource.data.marcar in ['todos', 'aprovar', 'ninguem']
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 60
+        && (request.resource.data.foto == null || request.resource.data.foto.size() < 60000)
+        && getAfter(/databases/$(db)/documents/nomes/$(request.resource.data.usuario)).data.uid == uid;
+    }
+
+    match /caixa/{uid}/marcacoes/{id} {
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['autor', 'autorNome', 'autorUsuario', 'partida', 'u', 'apagado', 'dados', 'resposta'])
+          && d.autor == me() && d.partida is string && id == me() + '_' + d.partida
+          && d.u is int && d.autorNome is string && d.autorNome.size() <= 60
+          && d.autorUsuario == get(/databases/$(db)/documents/perfis/$(me())).data.usuario
+          && !exists(/databases/$(db)/documents/usuarios/$(uid)/bloqueados/$(me()));
+      }
+      allow read, delete: if signedIn() && me() == uid;
+      allow create: if signedIn() && me() != uid && valid()
+        && !('resposta' in request.resource.data)
+        && get(/databases/$(db)/documents/perfis/$(uid)).data.marcar != 'ninguem';
+      // quem recebe só responde; quem marcou só atualiza a partida
+      allow update: if signedIn() && (
+        (me() == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resposta'])
+          && request.resource.data.resposta in ['aceita', 'recusada'])
+        || (me() != uid && valid() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['resposta']))
+      );
+    }
+
+    match /turmas/{tid} {
+      allow get: if signedIn(); // o id do convite é o segredo
+      allow list: if signedIn() && me() in resource.data.membros;
+      allow create: if signedIn() && request.resource.data.membros == [me()] && request.resource.data.criadoPor == me();
+      allow delete: if false;
+      allow update: if signedIn() && (
+        // membro renomeia
+        (me() in resource.data.membros && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome']))
+        // entra ou sai: só a própria pessoa
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membros']) && request.resource.data.membros.size() <= 50 && (
+          request.resource.data.membros == resource.data.membros.concat([me()])
+          || request.resource.data.membros == resource.data.membros.removeAll([me()])))
+      );
+      match /partidas/{id} {
+        allow read: if inTurma(tid);
+        allow create, update: if inTurma(tid) && request.resource.data.autor == me() && id.matches('^' + me() + '_.*');
+        allow delete: if false;
       }
     }
   }

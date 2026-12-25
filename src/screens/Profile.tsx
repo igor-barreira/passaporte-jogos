@@ -1,6 +1,6 @@
 import { useCloud } from "../cloud/cloud";
 import { plural } from "../lib/util";
-import { BarChart3, Award, Users, Bookmark, Settings, ChevronRight, Pencil , UsersRound } from "lucide-react";
+import { BarChart3, Award, Users, Bookmark, Settings, ChevronRight, Pencil, UsersRound, Cloud } from "lucide-react";
 import { useStore } from "../store/store";
 import { useDerived } from "../store/derived";
 import { PageHeader } from "../ui/parts";
@@ -10,7 +10,7 @@ import { fmtMinutes } from "../lib/dates";
 
 export function ProfileScreen() {
   const cl = useCloud();
-  const cloudSub = cl.phase === "on" && cl.personal ? "Salvo na nuvem · criar uma turma" : cl.phase === "on" ? `${cl.groupName} · ${cl.people.filter((p) => p.uid).length} com o app` : "Entre para salvar na nuvem";
+  const cloudSub = cl.phase !== "on" ? "Entre para salvar na nuvem" : cl.perfil ? `@${cl.perfil.usuario} · salvo na nuvem` : "Salvo na nuvem · escolha seu @usuário";
   const s = useStore((x) => x.s);
   const open = useStore((x) => x.open);
   const d = useDerived();
@@ -18,10 +18,11 @@ export function ProfileScreen() {
   const links = [
     { href: "#/estatisticas", icon: BarChart3, label: "Estatísticas", sub: d.overall.total ? `${d.overall.winRate}% de vitórias · ${fmtMinutes(d.overall.minutes)} de jogo` : "Suas vitórias, tempo de jogo e mais" },
     { href: "#/conquistas", icon: Award, label: "Conquistas", sub: `${unlocked.length} de ${d.achievements.length}` },
-    { href: "#/turma", icon: UsersRound, label: "Conta e turma", sub: cloudSub },
+    { href: "#/turma", icon: UsersRound, label: "Jogar com amigos", sub: cl.pendentes.length ? plural(cl.pendentes.length, "partida para autorizar", "partidas para autorizar") : cl.turmas.length ? plural(cl.turmas.length, "turma", "turmas") : "Marque amigos pelo @usuário" },
+    { href: "#/conta", icon: Cloud, label: "Minha conta", sub: cloudSub },
     { href: "#/jogadores", icon: Users, label: "Jogadores", sub: `${d.others.length} amigo${d.others.length === 1 ? "" : "s"}` },
     { href: "#/colecao/quero", icon: Bookmark, label: "Quero jogar", sub: `${s.wishlist.length} na lista` },
-    { href: "#/config", icon: Settings, label: "Configurações", sub: "Backup, sincronização, instalar" },
+    { href: "#/config", icon: Settings, label: "Configurações", sub: "Backup, categorias, instalar" },
   ];
   return (
     <div>

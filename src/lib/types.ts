@@ -39,6 +39,9 @@ export interface Player {
   /** cor do perfil (lib/theme.ts); vazio = azul original */
   color?: ColorId | null;
   archived?: boolean;
+  /** conta do app ligada a esta pessoa (uid) e o @ dela: marcar envia a partida para o passaporte dela */
+  conta?: string | null;
+  usuario?: string | null;
   createdAt: string;
   u: number;
 }
@@ -73,6 +76,8 @@ export interface Match {
   /** turma: quem registrou (uid da conta) e o nome dela */
   by?: string;
   byName?: string;
+  /** partida recebida de outra pessoa: versão dela que já foi trazida */
+  origemU?: number;
   u: number;
 }
 

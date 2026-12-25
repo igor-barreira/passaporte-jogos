@@ -69,7 +69,7 @@ Curtidas, comentários e visibilidade (o "social" simulado do app antigo), os em
 
 **Ficou para depois:** compactar os tombstones antigos de `del` e migração por versão de schema (hoje o `normalizeState` cobre).
 
-## Turma: várias pessoas (23/12/2026)
+## Turma: várias pessoas (23/12/2026) — SUBSTITUÍDO por "Jogar com amigos" (25/12)
 A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própria conta (e-mail e senha) e pode usá-la no celular e no computador.
 - **Infra:** Firebase (Auth com e-mail/senha + Firestore). O código fica em `src/cloud/`: `cloud.ts` é leve, e `engine.ts` é carregado só quando a turma é usada (chunk separado de ~190 KB gz). As regras estão em `firestore.rules`.
 - **Dados:** `usuarios/{uid}` (+ `privado/estado` com coleção, desejos, categorias e quem a pessoa escondeu) e `grupos/{gid}` com `pessoas`, `partidas` e `fotos`. A partida guarda o jogo pelo NOME, porque cada pessoa tem a própria coleção; jogo desconhecido vira "joguei" (id `g_<slug>`).
@@ -111,3 +111,15 @@ A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própri
 
 ## Login com Google no iPhone (25/12/2026)
 - O Safari só abre a janela do Google dentro do toque. `prepareLogin` carrega o motor quando a tela de login aparece, e `signInGoogle` chama o popup sem nenhum `await` antes. Não voltar a usar `signInWithRedirect`: no Safari ele falha em silêncio.
+
+## Jogar com amigos: @usuário, marcações e turmas (25/12/2026)
+- **Pedido do Igor:** @ exclusivo para marcar qualquer pessoa sem depender de turma, a pessoa escolhe se autoriza, e mais de uma turma.
+- **Modelo:** cada passaporte é só da própria conta (`grupos/{gid}` pessoal, `engine.ts`). Marcar = enviar uma CÓPIA da partida (`cloud/social.ts`): `caixa/{uid}/marcacoes/{autor_partida}`. A partida recebida tem o mesmo id, `by` = autor e `origemU` = versão trazida.
+- **@:** `nomes/{usuario}` garante que é único; `perfis/{uid}` é o cartão público (@, nome, cor, foto pequena, `marcar`: todos / aprovar / ninguem). O padrão é "todos" (entra direto).
+- **Quem manda:** só o autor atualiza ou exclui para todos; quem recebeu pode tirar do próprio passaporte (não volta) e bloquear. "Apagar tudo" não mexe no passaporte dos amigos (`forgetSent`).
+- **Player.conta/usuario** liga a pessoa da lista a uma conta. Ligar depois (página do jogador) envia também as partidas antigas.
+- **Turmas:** `turmas/{tid}`, várias por pessoa. Partidas com 2+ membros aparecem na lista da turma, sem anotações nem fotos. Convite `#/entrar/<id>`; link de amigo `#/u/<usuario>`.
+- **Fotos não vão** na marcação (só o texto da partida).
+- `privado/envios` guarda o que já foi enviado. Contas do modelo antigo migram sozinhas (`moveToPersonal`).
+- **REGRAS:** depende do `firestore.rules` novo publicado no console do Firebase (este PC não tem acesso). Sem elas, o app salva normalmente e mostra "ainda estão sendo ativados". Mudou o arquivo → pedir ao Igor para publicar.
+- **Testado no emulador:** marcar, excluir/desfazer, autorizar/recusar/ninguém/bloquear, partidas antigas, disputa pelo mesmo @, duas turmas, links, migração, 17 tentativas de invasão pelas regras e o app com as regras antigas.

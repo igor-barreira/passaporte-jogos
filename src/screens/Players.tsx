@@ -7,6 +7,7 @@ import { PageHeader, MatchRow, StatTile } from "../ui/parts";
 import { Avatar, EmptyState, SectionTitle, Bar, GameCover } from "../ui/ui";
 import { headToHead, playerRecord, opponentCounts, ME, isWinFor } from "../lib/stats";
 import { relativeDay } from "../lib/dates";
+import { LinkConta } from "./Conta";
 
 export function PlayersScreen() {
   const s = useStore((x) => x.s);
@@ -29,7 +30,7 @@ export function PlayersScreen() {
               <a key={p.id} href={`#/jogador/${p.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-paper-2/50">
                 <Avatar player={p} size={44} />
                 <div className="flex-1 min-w-0">
-                  <div className="font-semibold truncate">{p.name}</div>
+                  <div className="font-semibold truncate">{p.name}{p.usuario && <span className="text-sm font-normal text-muted"> @{p.usuario}</span>}</div>
                   <div className="text-sm text-muted num">{h.total ? `${h.total} partida${h.total > 1 ? "s" : ""} juntos · você ${h.mine} × ${h.theirs}` : "Ainda não jogaram juntos"}</div>
                 </div>
                 <ChevronRight size={20} className="text-faint" />
@@ -71,8 +72,10 @@ export function PlayerScreen({ id }: { id: string }) {
   const theirBest = h.games.filter((g) => g.total >= 2).sort((a, b) => b.them / b.total - a.them / a.total)[0];
   return (
     <div>
-      <PageHeader detail back={() => history.back()} eyebrow={p.archived ? "Removido da lista" : "Jogador"} title={p.name}
+      <PageHeader detail back={() => history.back()} eyebrow={p.archived ? "Removido da lista" : p.usuario ? `@${p.usuario}` : "Jogador"} title={p.name}
         actions={<button className="btn btn-ghost !px-2.5" onClick={() => open({ kind: "playerForm", id })} aria-label="Editar"><Pencil size={20} /></button>} />
+
+      <LinkConta p={p} />
 
       {/* placar do confronto */}
       <div className="card p-5">
