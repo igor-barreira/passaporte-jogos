@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { Download, Upload, History, Cloud, CloudOff, Link2, Smartphone, RefreshCw, Tags, X, Plus, HardDrive } from "lucide-react";
 import { useStore, actions } from "../store/store";
 import { useSync, syncNow, setToken, disconnect, shareLink } from "../store/sync";
+import { useCloud } from "../cloud/cloud";
+import { CloudStatus } from "./Turma";
 import { PageHeader } from "../ui/parts";
 import { SectionTitle, ConfirmButton } from "../ui/ui";
 import { exportBackup, readBackup, prepareRestore } from "../lib/backup";
@@ -21,14 +23,19 @@ export function SettingsScreen() {
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<State | null>(null);
   const persisted = useStore((x) => x.persisted);
-  const syncOn = useSync((x) => x.on);
+  const cloudOn = useCloud((x) => x.phase === "on");
+  const inGroup = useCloud((x) => x.phase === "on" && !x.personal);
+  const ghOn = useSync((x) => x.on);
+  const syncOn = ghOn || cloudOn;
   useEffect(() => { loadBackup().then(setBackup); storageEstimate().then(setUsage); }, [s.matches.length, s.games.length]);
 
   return (
     <div>
       <PageHeader back={() => history.back()} eyebrow="Seu aparelho" title="Configurações" />
       <Install />
-      <SyncCard />
+      <SectionTitle>Sua conta</SectionTitle>
+      {cloudOn ? <CloudStatus /> : <AccountPrompt />}
+      {ghOn && !cloudOn && <SyncCard />}
 
       <SectionTitle>Backup</SectionTitle>
       <div className="card divide-y divide-line">
@@ -63,7 +70,7 @@ export function SettingsScreen() {
       <div className="card divide-y divide-line">
         <UpdateRow />
         <Row icon={<HardDrive size={20} />} title="Espaço usado" text={usage ? `${(usage.used / 1048576).toFixed(1)} MB de ${(usage.quota / 1073741824).toFixed(1)} GB disponíveis. As fotos ficam reduzidas para ocupar pouco.${persisted === false && !syncOn ? " Atenção: o navegador pode apagar dados de sites pouco usados. Instale o app, ligue a sincronização ou exporte backups." : ""}` : "—"} />
-        <Row icon={<RefreshCw size={20} />} title="Começar do zero" text={syncOn ? "Apaga tudo deste aparelho E dos outros aparelhos sincronizados. Exporte um backup antes." : "Apaga tudo deste aparelho. Exporte um backup antes."}>
+        <Row icon={<RefreshCw size={20} />} title="Começar do zero" text={inGroup ? "Apaga tudo deste aparelho, da sua conta e as suas partidas na turma, para todos. Exporte um backup antes." : cloudOn ? "Apaga tudo deste aparelho e da sua conta na nuvem. Exporte um backup antes." : syncOn ? "Apaga tudo deste aparelho E dos outros aparelhos sincronizados. Exporte um backup antes." : "Apaga tudo deste aparelho. Exporte um backup antes."}>
           <ConfirmButton label="Apagar tudo" confirmLabel="Sim, apagar tudo" onConfirm={() => {
             const t = Date.now(); const del: Record<string, number> = { ...s.del };
             (["games", "players", "matches", "wishlist"] as const).forEach((k) => (s[k] as { id: string }[]).forEach((x) => { if (x.id !== "me") del[`${k}:${x.id}`] = t; }));
@@ -73,6 +80,23 @@ export function SettingsScreen() {
       </div>
       <p className="text-xs text-muted text-center mt-8">Passaporte de Jogos</p>
     </div>
+  );
+}
+
+/** Quem ainda não entrou: o passaporte só existe neste aparelho. */
+export function AccountPrompt() {
+  const phase = useCloud((x) => x.phase);
+  const ghOn = useSync((x) => x.on);
+  if (ghOn || phase === "off" || phase === "loading" || phase === "on") return null;
+  return (
+    <a href="#/turma" className="card p-4 flex items-center gap-3">
+      <span className="w-10 h-10 rounded-xl bg-paper-2 text-accent flex items-center justify-center shrink-0"><CloudOff size={20} /></span>
+      <span className="flex-1 min-w-0">
+        <span className="block font-semibold">Salve seu passaporte na nuvem</span>
+        <span className="block text-sm text-muted">Hoje ele só existe neste aparelho: se apagar o app, perde tudo. Entre com o Google para não perder.</span>
+      </span>
+      <span className="btn btn-stamp shrink-0">Entrar</span>
+    </a>
   );
 }
 

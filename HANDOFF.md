@@ -98,3 +98,13 @@ A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própri
 
 ## Ícones do app: nome com versão (25/12/2026)
 - O celular guarda o ícone pelo endereço do arquivo. Ao trocar a logo, renomear os ícones em `public` (`-v2` → `-v3`) e atualizar `index.html` e `vite.config.ts`; só substituir o arquivo mantém o ícone antigo no celular.
+
+## Conta sempre salva na nuvem (25/12/2026)
+- **Por quê:** o login só salvava na nuvem quem estava numa turma. O Igor reinstalou o app e perdeu tudo.
+- Toda conta tem um grupo. Sem turma, é um grupo pessoal (`grupos/{gid}` com `pessoal: true`), criado no primeiro login (`openPersonal`). Criar uma turma transforma o grupo pessoal em turma; aceitar convite leva tudo para a turma. As regras do Firestore não mudaram.
+- **Nunca enviar sem o servidor confirmar** (`isFresh`): cache vazio não significa conta vazia, e enviar nessa hora apagaria a coleção da conta.
+- "Tudo salvo na nuvem" (`savedAt`) só aparece depois de dados e fotos confirmados.
+- Outra conta no mesmo aparelho: o passaporte da anterior fica guardado à parte (`conta:<uid>` no IndexedDB) e volta quando ela entrar.
+- Refez o passaporte e depois entrou: jogos e amigos de mesmo nome se juntam; nome e foto da conta valem (`adoptLocalGames`).
+- O cartão da sincronização pelo GitHub só aparece para quem já a usa.
+- Testado no emulador: reinstalar, refazer, dois aparelhos, mudanças sem internet, troca de conta, turma e convite.

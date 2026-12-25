@@ -2,9 +2,9 @@ import { create } from "zustand";
 import { cloudConfig } from "./config";
 import type { ColorId } from "../lib/theme";
 
-/* Estado leve da "turma" (contas + grupo de até ~30 pessoas). O Firebase só é
-   carregado (import dinâmico) quando a pessoa usa a turma: quem joga sozinho
-   continua com o app leve e 100% offline. */
+/* Estado leve da conta e da "turma" (grupo de até ~30 pessoas). O Firebase só é
+   carregado (import dinâmico) quando a pessoa entra na conta. Toda conta salva o
+   passaporte na nuvem: quem não tem turma usa um grupo pessoal, só dela. */
 
 export type CloudPhase = "off" | "loading" | "signedOut" | "noGroup" | "claim" | "on" | "error";
 
@@ -22,6 +22,10 @@ interface CloudState {
   groupId: string | null;
   groupName: string;
   myPid: string | null;
+  /** grupo pessoal: conta salva na nuvem, mas ainda sem turma */
+  personal: boolean;
+  /** última vez em que tudo deste aparelho estava confirmado na nuvem (0 = ainda não) */
+  savedAt: number;
   people: CloudPerson[];
   feed: FeedItem[];
   /** pessoas sem conta que a nova conta pode "assumir" */
@@ -32,7 +36,7 @@ interface CloudState {
 
 export const useCloud = create<CloudState>(() => ({
   configured: !!cloudConfig(), phase: cloudConfig() ? "loading" : "off", uid: null, email: null, groupId: null, groupName: "",
-  myPid: null, people: [], feed: [], claimable: [], err: "", busy: false,
+  myPid: null, personal: false, savedAt: 0, people: [], feed: [], claimable: [], err: "", busy: false,
 }));
 
 const LS_ACTIVE = "pj-cloud", LS_INVITE = "pj-invite";

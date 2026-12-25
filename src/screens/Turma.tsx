@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link2, LogOut, UserPlus, Users, Share2, Check, KeyRound, Mail } from "lucide-react";
+import { CloudCheck, CloudUpload, Link2, LogOut, UserPlus, Users, Share2, Check, KeyRound, Mail } from "lucide-react";
 import { useCloud, cloud, inviteLink, pendingInvite, startCloud, type FeedItem } from "../cloud/cloud";
 import { useStore } from "../store/store";
 import { PageHeader } from "../ui/parts";
@@ -10,16 +10,18 @@ import { cls, plural } from "../lib/util";
 /** Turma: contas, convite e as partidas de todo mundo. */
 export function TurmaScreen({ standalone }: { standalone?: boolean }) {
   const c = useCloud();
-  const title = c.phase === "on" ? c.groupName || "Turma" : "Turma";
+  const account = c.phase === "signedOut" || c.phase === "noGroup" || (c.phase === "on" && c.personal);
+  const title = account ? "Minha conta" : c.phase === "on" ? c.groupName || "Turma" : "Turma";
   return (
     <div className={cls(standalone && "max-w-lg mx-auto px-4 pb-10")}>
-      <PageHeader detail={standalone} back={standalone ? () => { location.hash = "#/"; } : () => history.back()} eyebrow="Jogar junto" title={title} />
+      <PageHeader detail={standalone} back={standalone ? () => { location.hash = "#/"; } : () => history.back()} eyebrow={account ? "Salvo na nuvem" : "Jogar junto"} title={title} />
       {!c.configured ? <NotConfigured />
         : c.phase === "loading" ? <p className="text-muted py-10 text-center">Conectando…</p>
         : c.phase === "error" ? <ErrorCard />
         : c.phase === "signedOut" ? <AuthCard />
         : c.phase === "noGroup" ? <NoGroup />
         : c.phase === "claim" ? <Claim />
+        : c.personal ? <PersonalHome />
         : <GroupHome />}
       {c.err && c.phase !== "signedOut" && <p className="text-sm text-stamp mt-4 text-center">{c.err}</p>}
     </div>
@@ -89,9 +91,29 @@ function AuthCard() {
           </button>
         )}
       </form>
-      <p className="text-xs text-muted text-center mt-4">Seus dados continuam no aparelho e funcionam sem internet. A conta só serve para jogar junto e abrir no celular e no computador.</p>
+      <p className="text-xs text-muted text-center mt-4">Com a conta, suas partidas, jogos e fotos ficam salvos na nuvem. Se trocar de celular ou apagar o app, é só entrar de novo. Sem internet, o app continua funcionando.</p>
     </>
   );
+}
+
+/** Situação do salvamento na nuvem. */
+export function CloudStatus() {
+  const { savedAt, err } = useCloud();
+  const ok = savedAt > 0;
+  const Icon = ok ? CloudCheck : CloudUpload;
+  return (
+    <div className="card p-4 flex items-center gap-3">
+      <span className={cls("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", ok ? "bg-leaf/12 text-leaf" : "bg-paper-2 text-accent")}><Icon size={20} /></span>
+      <div className="min-w-0">
+        <div className="font-semibold">{ok ? "Tudo salvo na nuvem" : "Falta enviar para a nuvem"}</div>
+        <div className="text-sm text-muted">{ok ? `Conferido às ${new Date(savedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}. Em outro aparelho, é só entrar com a mesma conta.` : err || "Está guardado no aparelho e sobe assim que houver conexão. Não apague o app agora."}</div>
+      </div>
+    </div>
+  );
+}
+
+function PersonalHome() {
+  return <div className="grid grid-cols-1 gap-3"><CloudStatus /><NoGroup /></div>;
 }
 
 function NoGroup() {
@@ -99,7 +121,7 @@ function NoGroup() {
   const [name, setName] = useState("");
   const [link, setLink] = useState("");
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3 min-w-0">
       <div className="card p-5">
         <div className="font-semibold flex items-center gap-2"><Users size={18} /> Criar uma turma</div>
         <p className="text-sm text-muted mt-1">Você cria e manda o convite para quem joga com você.</p>
@@ -163,6 +185,8 @@ function GroupHome() {
         </div>
       </div>
 
+      <div className="mt-4"><CloudStatus /></div>
+
       <SectionTitle>Partidas da turma</SectionTitle>
       {!feed.length ? <p className="text-sm text-muted">Nenhuma partida ainda. Registre uma marcando alguém da turma: ela aparece no celular de todo mundo que jogou.</p> : (
         <div className="card overflow-hidden divide-y divide-line">
@@ -206,6 +230,7 @@ function AccountRow() {
     <div className="card px-4 py-3 flex items-center gap-3">
       <Mail size={18} className="text-muted shrink-0" />
       <div className="flex-1 min-w-0 text-sm truncate">{email}</div>
+      {/* sair envia antes o que falta */}
       <ConfirmButton icon={<LogOut size={16} />} label="Sair" confirmLabel="Sair da conta" onConfirm={() => cloud.signOut()} />
     </div>
   );

@@ -11,7 +11,7 @@ import { fmtMinutes } from "../lib/dates";
 
 export function ProfileScreen() {
   const cl = useCloud();
-  const cloudSub = cl.phase === "on" ? `${cl.groupName} · ${cl.people.filter((p) => p.uid).length} com o app` : "Jogar junto com amigos";
+  const cloudSub = cl.phase === "on" && cl.personal ? "Salvo na nuvem · criar uma turma" : cl.phase === "on" ? `${cl.groupName} · ${cl.people.filter((p) => p.uid).length} com o app` : "Entre para salvar na nuvem";
   const s = useStore((x) => x.s);
   const open = useStore((x) => x.open);
   const d = useDerived();
@@ -19,7 +19,7 @@ export function ProfileScreen() {
   const links = [
     { href: "#/estatisticas", icon: BarChart3, label: "Estatísticas", sub: `${d.overall.winRate}% de vitórias · H-index ${hIndex(s.matches)}` },
     { href: "#/conquistas", icon: Award, label: "Conquistas", sub: `${unlocked.length} de ${d.achievements.length}` },
-    { href: "#/turma", icon: UsersRound, label: "Turma", sub: cloudSub },
+    { href: "#/turma", icon: UsersRound, label: "Conta e turma", sub: cloudSub },
     { href: "#/jogadores", icon: Users, label: "Jogadores", sub: `${d.others.length} amigo${d.others.length === 1 ? "" : "s"}` },
     { href: "#/colecao/quero", icon: Bookmark, label: "Quero jogar", sub: `${s.wishlist.length} na lista` },
     { href: "#/config", icon: Settings, label: "Configurações", sub: "Backup, sincronização, instalar" },

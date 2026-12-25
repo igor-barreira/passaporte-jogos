@@ -3,6 +3,7 @@ import { plural } from "../lib/util";
 import { RotateCcw, Swords, Hourglass, ChevronRight, Plus } from "lucide-react";
 import { useStore } from "../store/store";
 import { useDerived } from "../store/derived";
+import { AccountPrompt } from "./Settings";
 import { PageHeader, MatchRow } from "../ui/parts";
 import { Avatar, AvatarStack, GameCover, SectionTitle, EmptyState } from "../ui/ui";
 import type { Match } from "../lib/types";
@@ -48,6 +49,7 @@ export function HomeScreen() {
     <div>
       <PageHeader eyebrow={`${WEEKDAYS_SHORT[now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`} title={`${greeting}, ${d.me.name.split(" ")[0]}`} />
 
+      <div className="mb-4 empty:hidden"><AccountPrompt /></div>
       <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
       <div>
       {/* página de identificação do passaporte */}

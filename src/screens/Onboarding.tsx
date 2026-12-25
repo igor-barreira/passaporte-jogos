@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowLeft, Check, Plus, X, Upload, Search, UsersRound } from "lucide-react";
 import { useStore, actions } from "../store/store";
+import { useCloud } from "../cloud/cloud";
 import { GAME_CATALOG, GAME_PRESETS } from "../lib/presets";
 import { readBackup } from "../lib/backup";
 import { normalize, uid, cls } from "../lib/util";
@@ -10,8 +11,9 @@ import type { Game, Player } from "../lib/types";
 
 /* Primeiro acesso: capa do passaporte → seu nome → seus jogos → seus amigos. */
 export function Onboarding() {
-  const [step, setStep] = useState(0);
-  const [name, setName] = useState("");
+  // conta nova que acabou de entrar: pula a capa e já traz o nome
+  const [step, setStep] = useState(() => (useCloud.getState().phase === "on" ? 1 : 0));
+  const [name, setName] = useState(() => (useCloud.getState().phase === "on" ? useStore.getState().s.players.find((p) => p.id === "me")?.name ?? "" : ""));
   const [photo, setPhoto] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [custom, setCustom] = useState<string[]>([]);
@@ -65,7 +67,7 @@ export function Onboarding() {
           <button className="btn w-full bg-peach text-navy-ink min-h-13 text-base" onClick={() => setStep(1)}>Abrir meu passaporte <ArrowRight size={18} /></button>
           <div className="grid grid-cols-2 gap-2">
             <button className="btn !px-2 whitespace-nowrap text-peach/90 border border-peach/30 text-sm" onClick={() => fileRef.current?.click()}><Upload size={16} /> Tenho backup</button>
-            <a href="#/turma" className="btn !px-2 whitespace-nowrap text-peach/90 border border-peach/30 text-sm"><UsersRound size={16} /> Entrar na turma</a>
+            <a href="#/turma" className="btn !px-2 whitespace-nowrap text-peach/90 border border-peach/30 text-sm"><UsersRound size={16} /> Já tenho conta</a>
           </div>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;

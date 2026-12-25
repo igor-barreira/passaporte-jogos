@@ -32,6 +32,13 @@ export async function loadBackup(): Promise<{ savedAt: string; state: State } | 
   return (await get(K_BACKUP, store)) ?? null;
 }
 
+/** Outra conta entrou neste aparelho: o passaporte da conta anterior fica guardado à parte
+ *  (com as fotos) e volta quando ela entrar de novo. Nunca se mistura com o da conta nova. */
+const stashKey = (owner: string) => "conta:" + owner;
+export const stashState = (owner: string, st: State) => set(stashKey(owner), st, store);
+export const readStash = async (owner: string) => (await get<State>(stashKey(owner), store)) ?? null;
+export const dropStash = (owner: string) => del(stashKey(owner), store);
+
 /* ------------------------------ fotos ------------------------------ */
 
 const urls = new Map<string, string>();
@@ -105,6 +112,10 @@ export async function indexPhotos() {
 export async function gcPhotos(keep: Set<string>) {
   const b = await loadBackup().catch(() => null);
   if (b?.state) referencedPhotos(b.state).forEach((id) => keep.add(id));
+  for (const k of (await keys(store)).map(String).filter((x) => x.startsWith("conta:"))) {
+    const st = await get<State>(k, store);
+    if (st) referencedPhotos(st).forEach((id) => keep.add(id));
+  }
   for (const id of [...stored]) if (!keep.has(id)) await deletePhoto(id).catch(() => {});
 }
 export function referencedPhotos(s: State) {
