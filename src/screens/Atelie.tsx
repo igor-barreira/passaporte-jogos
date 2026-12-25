@@ -4,8 +4,8 @@ import { PageHeader } from "../ui/parts";
 import { SectionTitle, Segmented, Sheet } from "../ui/ui";
 import { Carimbo, RaridadeTag } from "../ui/Carimbo";
 import { ARTE } from "../lib/carimbosArte";
-import { FAMILIAS, TEMAS, raridadeDe, type Arte, type Familia } from "../lib/carimbos";
-import { IDEIAS, REFS } from "../lib/carimbosConcepts";
+import { FAMILIAS, ROMANO, TEMAS, raridadeDe, type Arte, type Familia } from "../lib/carimbos";
+import { IDEIAS, REFS, SIGNIFICADO } from "../lib/carimbosConcepts";
 import { cls } from "../lib/util";
 
 /* Ateliê (#/atelie): para quem desenha. Mostra o que falta, o nome de cada arquivo e
@@ -43,15 +43,16 @@ export function AtelieScreen() {
       </div>
 
       <SectionTitle>Molduras</SectionTitle>
-      <div className="card divide-y divide-line">{need.slice(0, 4).map((n) => <div key={n}><FileRow name={n} ok={has(n)} /><p className="text-sm text-muted px-2 pb-2">{IDEIAS[n]}</p></div>)}</div>
+      <div className="card divide-y divide-line">{need.slice(0, 4).map((n) => <div key={n}><FileRow name={n} ok={has(n)} /><div className="px-2 pb-3"><Ficha id={n} /></div></div>)}</div>
       {TEMAS.map((t) => (
         <section key={t.id}>
           <SectionTitle><span style={{ color: t.cor }}>{t.nome}</span></SectionTitle>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {FAMILIAS.filter((f) => f.tema === t.id).map((f) => (
               <div key={f.id} className="card p-3">
+                <h3 className="font-semibold text-lg leading-tight px-2 pt-1">{f.nome}</h3>
                 <FileRow name={f.id} ok={has(f.id)} />
-                <p className="text-sm text-muted px-2">{IDEIAS[f.id]}</p>
+                <div className="px-2"><Ficha id={f.id} fam={f} /></div>
                 <button onClick={() => setBig(f)} aria-label={`Ampliar ${f.nome}`} className="w-full flex justify-around mt-3">{levels(f).map((n) => <span key={n} className="flex flex-col items-center gap-1"><Carimbo fam={f} nivel={n} raridade={raridadeDe(f, n)} date="25 dez 2026" size={92} /><RaridadeTag r={raridadeDe(f, n)} /></span>)}</button>
               </div>
             ))}
@@ -63,12 +64,24 @@ export function AtelieScreen() {
       {big && (
         <Sheet title={big.nome} onClose={() => setBig(null)}>
           <div className="flex flex-col items-center gap-5 pb-4 text-center">
-            <p className="text-muted">{IDEIAS[big.id]}</p>
+            <div className="w-full text-left"><Ficha id={big.id} fam={big} /></div>
             {levels(big).map((n) => <Carimbo key={n} fam={big} nivel={n} raridade={raridadeDe(big, n)} date="25 dez 2026" size={280} />)}
           </div>
         </Sheet>
       )}
     </div>
+  );
+}
+
+/** O que a conquista premia, como ganhar cada nível e a ideia do concept. */
+function Ficha({ id, fam }: { id: string; fam?: Familia }) {
+  const label = "text-xs font-semibold text-muted";
+  return (
+    <dl className="grid gap-2.5 text-sm">
+      <div><dt className={label}>{fam ? "O que é" : "Onde aparece"}</dt><dd>{SIGNIFICADO[id]}</dd></div>
+      {fam && <div><dt className={label}>Como ganhar</dt>{fam.metas.map((m, i) => <dd key={m} className="flex gap-2">{fam.metas.length > 1 && <b className="w-5 shrink-0">{ROMANO[i + 1]}</b>}<span>{fam.texto(m)}</span></dd>)}</div>}
+      <div><dt className={label}>Ideia do concept</dt><dd>{IDEIAS[id]}</dd></div>
+    </dl>
   );
 }
 
