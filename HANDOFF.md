@@ -90,3 +90,8 @@ A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própri
 - Em Perfil → lápis → "Escolha a sua cor": 8 cores de peças de tabuleiro (`src/lib/theme.ts`). Fica em `Player.color` (só "me" escolhe) e vai para a turma no campo `cor` da pessoa. Sem cor, vale o azul original.
 - `applyTheme` troca as variáveis CSS (`--color-navy*`, `--color-accent`, `--color-on`, `--color-tint`, `--color-bar`). Texto sobre a cor usa sempre `text-on` ou `text-tint` (escuros no amarelo e no laranja), nunca `text-white`/`text-peach`. Link ou ícone no papel usa `text-accent`.
 - Resultado de partida não muda com o tema: a derrota usa `--color-loss`.
+
+## 24 jogos novos no catálogo (25/12/2026)
+- Critério: mais vendidos de 5 lojas brasileiras (Amazon Brasil, Caixinha Boardgames, Grow, PaperGames, Estrela), boa nota na Ludopedia, sem jogos infantis. O "É Top!?" entrou a pedido do Igor. Da Estrela não entrou nenhum: eram infantis ou já estavam no app.
+- Jogadores e duração vêm da Ludopedia. Capas em `public/capas`, 640x640: a caixa inteira sobre o próprio fundo desfocado.
+- Para incluir outro: `src/lib/presets.ts` (GAME_CATALOG), `src/lib/covers.ts` (nome e apelidos) e a capa.

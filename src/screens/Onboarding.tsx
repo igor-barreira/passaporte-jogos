@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowLeft, Check, Plus, X, Upload, Search, UsersRound } from "lucide-react";
 import { useStore, actions } from "../store/store";
-import { GAME_PRESETS } from "../lib/presets";
+import { GAME_CATALOG, GAME_PRESETS } from "../lib/presets";
 import { readBackup } from "../lib/backup";
 import { normalize, uid, cls } from "../lib/util";
 import { todayISO } from "../lib/dates";
@@ -39,7 +39,7 @@ export function Onboarding() {
   const finish = () => {
     const pending = friend.trim() && !friends.some((f) => normalize(f.name) === normalize(friend)) ? [{ id: uid("player"), name: friend.trim(), photo: null }] : [];
     const games: Game[] = selected.map((n) => {
-      const p = GAME_PRESETS.find((x) => x.name === n);
+      const p = GAME_CATALOG.find((x) => normalize(x.name) === normalize(n));
       return actions.newGame({ name: n, ...(p ? { minPlayers: p.minPlayers, maxPlayers: p.maxPlayers, duration: p.duration, categories: p.categories } : {}) });
     });
     const players: Player[] = [...friends, ...pending].map((f) => ({ id: f.id, name: f.name, photo: f.photo, createdAt: todayISO(), u: 0 }));
