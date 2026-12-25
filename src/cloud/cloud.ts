@@ -64,6 +64,21 @@ export async function startCloud() {
   try { (await eng()).start(); } catch (e) { useCloud.setState({ phase: "error", err: (e as Error).message }); }
 }
 
+/** Motor já carregado: permite abrir a janela do Google no mesmo instante do toque. */
+let loaded: Engine | null = null;
+export async function prepareLogin() {
+  const e = await eng().catch((x) => { engine = null; throw x; });
+  e.start();
+  await e.authReady();
+  loaded = e;
+}
+async function googleNow() {
+  if (!loaded) { await prepareLogin().catch(() => {}); useCloud.setState({ err: loaded ? "Toque de novo em Continuar com Google." : "Não deu para carregar o login. Confira a internet e tente de novo." }); return; }
+  const p = loaded.signInGoogle(); // primeiro a janela, depois o resto
+  useCloud.setState({ busy: true, err: "" });
+  try { await p; } catch (e) { useCloud.setState({ err: friendly(e) }); } finally { useCloud.setState({ busy: false }); }
+}
+
 const run = async <T,>(fn: (e: Engine) => Promise<T>): Promise<T | undefined> => {
   useCloud.setState({ busy: true, err: "" });
   try { const e = await eng(); e.start(); return await fn(e); }
@@ -74,7 +89,7 @@ const run = async <T,>(fn: (e: Engine) => Promise<T>): Promise<T | undefined> =>
 export const cloud = {
   signUp: (name: string, email: string, pass: string) => run((e) => e.signUp(name, email, pass)),
   signIn: (email: string, pass: string) => run((e) => e.signIn(email, pass)),
-  signInGoogle: () => run((e) => e.signInGoogle()),
+  signInGoogle: googleNow,
   resetPassword: (email: string) => run((e) => e.resetPassword(email)),
   signOut: () => run((e) => e.signOutAll()),
   createGroup: (name: string) => run((e) => e.createGroup(name)),
@@ -101,6 +116,8 @@ function friendly(e: unknown): string {
     "auth/user-not-found": "Não há conta com esse e-mail.",
     "auth/too-many-requests": "Muitas tentativas. Espere um pouco e tente de novo.",
     "auth/network-request-failed": "Sem internet agora.",
+    "auth/popup-blocked": "O navegador bloqueou a janela do Google. Toque de novo ou entre com e-mail e senha.",
+    "auth/operation-not-supported-in-this-environment": "O Google não abre por aqui. Entre com e-mail e senha.",
     "auth/popup-closed-by-user": "Login com Google cancelado.",
     "auth/cancelled-popup-request": "Login com Google cancelado.",
     "auth/account-exists-with-different-credential": "Esse e-mail já tem conta com senha. Entre com e-mail e senha.",

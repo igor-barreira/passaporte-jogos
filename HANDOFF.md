@@ -108,3 +108,6 @@ A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própri
 - Refez o passaporte e depois entrou: jogos e amigos de mesmo nome se juntam; nome e foto da conta valem (`adoptLocalGames`).
 - O cartão da sincronização pelo GitHub só aparece para quem já a usa.
 - Testado no emulador: reinstalar, refazer, dois aparelhos, mudanças sem internet, troca de conta, turma e convite.
+
+## Login com Google no iPhone (25/12/2026)
+- O Safari só abre a janela do Google dentro do toque. `prepareLogin` carrega o motor quando a tela de login aparece, e `signInGoogle` chama o popup sem nenhum `await` antes. Não voltar a usar `signInWithRedirect`: no Safari ele falha em silêncio.

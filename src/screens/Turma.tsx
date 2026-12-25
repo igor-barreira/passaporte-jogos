@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CloudCheck, CloudUpload, Link2, LogOut, UserPlus, Users, Share2, Check, KeyRound, Mail } from "lucide-react";
-import { useCloud, cloud, inviteLink, pendingInvite, startCloud, type FeedItem } from "../cloud/cloud";
+import { useCloud, cloud, inviteLink, pendingInvite, prepareLogin, startCloud, type FeedItem } from "../cloud/cloud";
 import { useStore } from "../store/store";
 import { PageHeader } from "../ui/parts";
 import { Avatar, SectionTitle, ConfirmButton, Field, GameCover } from "../ui/ui";
@@ -55,6 +55,8 @@ function AuthCard() {
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [sent, setSent] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => { let on = true; prepareLogin().catch(() => {}).finally(() => on && setReady(true)); return () => { on = false; }; }, []);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (mode === "criar") cloud.signUp(name || "Eu", email, pass); else cloud.signIn(email, pass);
@@ -68,8 +70,8 @@ function AuthCard() {
         </div>
       )}
       <form className="card p-5" onSubmit={submit}>
-        <button type="button" className="btn btn-outline w-full" disabled={busy} onClick={() => cloud.signInGoogle()}>
-          <GoogleMark /> Continuar com Google
+        <button type="button" className="btn btn-outline w-full" disabled={busy || !ready} onClick={() => cloud.signInGoogle()}>
+          <GoogleMark /> {ready ? "Continuar com Google" : "Preparando o Google…"}
         </button>
         <div className="flex items-center gap-3 my-4 text-xs text-muted"><span className="h-px flex-1 bg-line" />ou com e-mail<span className="h-px flex-1 bg-line" /></div>
         <div className="grid grid-cols-2 rounded-xl bg-paper-2 p-1 mb-5">
