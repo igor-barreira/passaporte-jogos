@@ -123,3 +123,12 @@ A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própri
 - `privado/envios` guarda o que já foi enviado. Contas do modelo antigo migram sozinhas (`moveToPersonal`).
 - **REGRAS:** depende do `firestore.rules` novo publicado no console do Firebase (este PC não tem acesso). Sem elas, o app salva normalmente e mostra "ainda estão sendo ativados". Mudou o arquivo → pedir ao Igor para publicar.
 - **Testado no emulador:** marcar, excluir/desfazer, autorizar/recusar/ninguém/bloquear, partidas antigas, disputa pelo mesmo @, duas turmas, links, migração, 17 tentativas de invasão pelas regras e o app com as regras antigas.
+
+## Carimbos: sistema de criação (25/12/2026)
+- **Pedido do Igor:** ele desenha cada carimbo; o processo tem que ser otimizado (moldura 1, 2, 3 + um desenho por conquista), com temas, níveis e raridade.
+- **Montagem:** moldura = nível, desenho = conquista, cor = tema, acabamento = raridade (dificuldade + nível; lendário tem moldura dourada). Nome e data são texto do app. `src/ui/Carimbo.tsx`.
+- **Lista única:** `src/lib/carimbos.ts` (`TEMAS`, `FAMILIAS`). Nova conquista = uma linha; o `id` é o nome do arquivo do desenho. 35 conquistas (27 com três níveis + 8 únicas) = 89 carimbos com 39 artes.
+- **Artes:** `..\Carimbos` (`1 Molduras`, `2 Desenhos\<tema>`, `Modelos`, `LISTA.txt` com o que falta). `npm run carimbos` confere, converte e gera `public/carimbos` e `src/lib/carimbosArte.ts`; depois é commit + push. Sem arte, aparece o provisório (ícone + moldura SVG).
+- **Variações opcionais:** `aventureiro-3.png` (desenho só daquele nível), `moldura-gloria-3.png` (moldura só daquele tema), sufixo `-cor` (mantém as cores do arquivo).
+- **Ateliê** (`#/atelie`, sem botão no app): todos os carimbos montados, o que falta e teste de um PNG nas molduras, sem publicar.
+- As conquistas são calculadas das partidas, não salvas: mudar metas não exige migração. "Colecionador" não conta jogos vendidos nem só jogados.

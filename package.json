@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
+    "carimbos": "python -X utf8 scripts/carimbos.py",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {

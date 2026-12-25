@@ -4,8 +4,8 @@ import { BarChart3, Award, Users, Bookmark, Settings, ChevronRight, Pencil, User
 import { useStore } from "../store/store";
 import { useDerived } from "../store/derived";
 import { PageHeader } from "../ui/parts";
-import { Avatar, Stamp, Bar } from "../ui/ui";
-import { AchIconView } from "../ui/icons";
+import { Avatar, Bar } from "../ui/ui";
+import { Carimbo } from "../ui/Carimbo";
 import { fmtMinutes } from "../lib/dates";
 
 export function ProfileScreen() {
@@ -14,7 +14,9 @@ export function ProfileScreen() {
   const s = useStore((x) => x.s);
   const open = useStore((x) => x.open);
   const d = useDerived();
-  const unlocked = d.achievements.filter((a) => a.unlocked).sort((a, b) => ((b.unlockedOn ?? "") > (a.unlockedOn ?? "") ? 1 : -1));
+  const unlocked = d.achievements.filter((a) => a.unlocked);
+  // na vitrine, só o maior nível de cada conquista
+  const best = unlocked.filter((a) => !unlocked.some((b) => b.fam === a.fam && b.nivel > a.nivel)).sort((a, b) => ((b.unlockedOn ?? "") > (a.unlockedOn ?? "") ? 1 : -1));
   const links = [
     { href: "#/estatisticas", icon: BarChart3, label: "Estatísticas", sub: d.overall.total ? `${d.overall.winRate}% de vitórias · ${fmtMinutes(d.overall.minutes)} de jogo` : "Suas vitórias, tempo de jogo e mais" },
     { href: "#/conquistas", icon: Award, label: "Conquistas", sub: `${unlocked.length} de ${d.achievements.length}` },
@@ -40,11 +42,11 @@ export function ProfileScreen() {
         </div>
       </div>
 
-      {unlocked.length > 0 && (
+      {best.length > 0 && (
         <div className="scroll-x -mx-4 px-4 flex gap-3 mt-5 pb-1">
-          {unlocked.slice(0, 8).map((a) => (
+          {best.slice(0, 8).map((a) => (
             <a key={a.id} href="#/conquistas" className="shrink-0 flex flex-col items-center w-[88px] text-center">
-              <Stamp size={78} tone="gold" seed={a.id} top={a.name.toUpperCase()} center={<AchIconView name={a.icon} size={26} />} />
+              <Carimbo fam={a.fam} nivel={a.nivel} raridade={a.raridade} size={84} />
               <span className="text-[11px] text-muted mt-1 leading-tight">{a.name}</span>
             </a>
           ))}

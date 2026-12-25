@@ -4,7 +4,7 @@ import { useStore, actions } from "../store/store";
 import { useDerived, derive } from "../store/derived";
 import { useCatalogMissing, addFromCatalog } from "../ui/catalog";
 import { Sheet, Avatar, GameCover, Segmented, Field, Stepper, PhotoPicker, Stamp } from "../ui/ui";
-import { AchIconView } from "../ui/icons";
+import { Carimbo, RaridadeTag } from "../ui/Carimbo";
 import { normalize, uid, cls, vibrate } from "../lib/util";
 import { todayISO, addDays, fmtDate } from "../lib/dates";
 import { byDateDesc, ME } from "../lib/stats";
@@ -421,8 +421,8 @@ function Success({ matches, onClose, onView, showToast }: { matches: Match[]; on
           <div className="mt-4 w-full">
             {fresh.map((a) => (
               <div key={a.id} className="flex items-center gap-3 rounded-2xl bg-card border border-line px-4 py-3 mb-2 text-left anim-pop">
-                <span className="w-10 h-10 rounded-full bg-gold text-white flex items-center justify-center shrink-0"><AchIconView name={a.icon} size={20} /></span>
-                <div><div className="eyebrow !text-gold-ink">Nova conquista</div><div className="font-semibold">{a.name}</div></div>
+                <Carimbo fam={a.fam} nivel={a.nivel} raridade={a.raridade} size={76} animate />
+                <div className="min-w-0"><div className="eyebrow !text-gold-ink">Novo carimbo</div><div className="font-semibold">{a.name}</div><div className="text-sm text-muted">{a.description}</div><RaridadeTag r={a.raridade} /></div>
               </div>
             ))}
           </div>

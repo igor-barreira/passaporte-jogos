@@ -14,6 +14,7 @@ import { ProfileScreen } from "./screens/Profile";
 import { PlayersScreen, PlayerScreen } from "./screens/Players";
 import { StatsScreen } from "./screens/Stats";
 import { AchievementsScreen } from "./screens/Achievements";
+import { AtelieScreen } from "./screens/Atelie";
 import { SettingsScreen } from "./screens/Settings";
 import { AmigosScreen, TurmaScreen } from "./screens/Turma";
 import { ContaScreen } from "./screens/Conta";
@@ -85,6 +86,7 @@ function Screen({ route }: { route: Route }) {
     case "config": return <SettingsScreen />;
     case "turma": return route.id ? <TurmaScreen id={route.id} /> : <AmigosScreen />;
     case "conta": return <ContaScreen />;
+    case "atelie": return <AtelieScreen />;
   }
 }
 
