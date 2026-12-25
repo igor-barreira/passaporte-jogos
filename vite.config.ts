@@ -14,7 +14,7 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: false, // registro em src/lib/pwa.ts (procura versão nova ao voltar para o app)
-      includeAssets: ["favicon.png", "apple-touch-icon.png", "crest.webp"],
+      includeAssets: ["favicon-v2.png", "apple-touch-icon-v2.png", "crest.webp"],
       manifest: {
         name: "Passaporte de Jogos",
         short_name: "Passaporte",
@@ -27,9 +27,9 @@ export default defineConfig({
         start_url: ".",
         scope: ".",
         icons: [
-          { src: "icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "icon-512.png", sizes: "512x512", type: "image/png" },
-          { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "icon-192-v2.png", sizes: "192x192", type: "image/png" },
+          { src: "icon-512-v2.png", sizes: "512x512", type: "image/png" },
+          { src: "icon-maskable-512-v2.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
       workbox: {

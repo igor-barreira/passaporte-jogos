@@ -95,3 +95,6 @@ A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própri
 - Critério: mais vendidos de 5 lojas brasileiras (Amazon Brasil, Caixinha Boardgames, Grow, PaperGames, Estrela), boa nota na Ludopedia, sem jogos infantis. O "É Top!?" entrou a pedido do Igor. Da Estrela não entrou nenhum: eram infantis ou já estavam no app.
 - Jogadores e duração vêm da Ludopedia. Capas em `public/capas`, 640x640: a caixa inteira sobre o próprio fundo desfocado.
 - Para incluir outro: `src/lib/presets.ts` (GAME_CATALOG), `src/lib/covers.ts` (nome e apelidos) e a capa.
+
+## Ícones do app: nome com versão (25/12/2026)
+- O celular guarda o ícone pelo endereço do arquivo. Ao trocar a logo, renomear os ícones em `public` (`-v2` → `-v3`) e atualizar `index.html` e `vite.config.ts`; só substituir o arquivo mantém o ícone antigo no celular.
