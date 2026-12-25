@@ -46,7 +46,7 @@ export function PlayersScreen() {
               {archived.map((p) => (
                 <div key={p.id} className="flex items-center gap-3 px-4 py-2.5">
                   <Avatar player={p} size={34} /><span className="flex-1 text-muted">{p.name}</span>
-                  <button className="btn btn-ghost text-navy" onClick={() => actions.restorePlayer(p.id)}><RotateCcw size={16} /> Restaurar</button>
+                  <button className="btn btn-ghost text-accent" onClick={() => actions.restorePlayer(p.id)}><RotateCcw size={16} /> Restaurar</button>
                 </div>
               ))}
             </div>
@@ -85,7 +85,7 @@ export function PlayerScreen({ id }: { id: string }) {
           <div className="flex h-2.5 rounded-full overflow-hidden mt-5 bg-paper-2">
             <div className="bg-stamp" style={{ width: `${(h.mine / comp) * 100}%` }} />
             <div className="bg-line" style={{ width: `${(h.ties / comp) * 100}%` }} />
-            <div className="bg-navy" style={{ width: `${(h.theirs / comp) * 100}%` }} />
+            <div className="bg-loss" style={{ width: `${(h.theirs / comp) * 100}%` }} />
           </div>
         )}
         <p className="text-sm text-muted text-center mt-3">{h.total ? `${plural(h.total, "partida", "partidas")} juntos${h.coop.length ? ` · ${h.coop.length} em equipe (${h.coop.filter((m) => isWinFor(m)).length} vitórias)` : ""}` : "Vocês ainda não jogaram juntos."}</p>

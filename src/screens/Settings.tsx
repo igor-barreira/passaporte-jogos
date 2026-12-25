@@ -96,7 +96,7 @@ function Row({ icon, title, text, children }: { icon: React.ReactNode; title: st
   return (
     <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-4">
       <div className="flex gap-3 flex-1 min-w-0">
-        <span className="w-10 h-10 rounded-xl bg-paper-2 text-navy flex items-center justify-center shrink-0">{icon}</span>
+        <span className="w-10 h-10 rounded-xl bg-paper-2 text-accent flex items-center justify-center shrink-0">{icon}</span>
         <div className="min-w-0"><div className="font-semibold">{title}</div><div className="text-sm text-muted">{text}</div></div>
       </div>
       {children && <div className="flex gap-2 sm:shrink-0 pl-13 sm:pl-0">{children}</div>}
@@ -132,7 +132,7 @@ function SyncCard() {
         ) : (
           <>
             <p className="text-sm text-muted">Com a sincronização ligada, o celular e o computador mostram o mesmo passaporte, e tudo fica guardado também na nuvem. Abra o link de acesso neste aparelho ou cole o código abaixo.</p>
-            <details className="text-sm text-muted mt-2"><summary className="cursor-pointer text-navy font-semibold min-h-11 flex items-center">Como funciona</summary><p className="mt-1">Os dados ficam num repositório privado do seu GitHub (ramo "dados"). O código de acesso fica só neste aparelho e só abre esse repositório. Sem internet o app continua funcionando e sincroniza quando a conexão volta.</p></details>
+            <details className="text-sm text-muted mt-2"><summary className="cursor-pointer text-accent font-semibold min-h-11 flex items-center">Como funciona</summary><p className="mt-1">Os dados ficam num repositório privado do seu GitHub (ramo "dados"). O código de acesso fica só neste aparelho e só abre esse repositório. Sem internet o app continua funcionando e sincroniza quando a conexão volta.</p></details>
             <div className="flex gap-2 mt-3">
               <input className="input" placeholder="Link ou código de acesso" value={code} onChange={(e) => setCode(e.target.value)} />
               <button className="btn btn-stamp shrink-0" disabled={!code.trim()} onClick={() => { setToken(code); setCode(""); }}>Ligar</button>
@@ -155,7 +155,7 @@ function Install() {
   if (standalone) return null;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   return (
-    <div className="card p-4 flex items-center gap-3 bg-navy !border-navy text-peach">
+    <div className="card p-4 flex items-center gap-3 bg-navy !border-navy text-tint">
       <Smartphone size={26} className="shrink-0" />
       <div className="flex-1 text-sm">
         <div className="font-semibold text-white">Instalar como app</div>

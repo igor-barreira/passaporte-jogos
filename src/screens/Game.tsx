@@ -85,7 +85,7 @@ export function GameScreen({ id }: { id: string }) {
           {pages > 1 && (
             <div className="flex justify-center gap-1.5 mt-4">
               {Array.from({ length: pages }, (_, i) => (
-                <button key={i} onClick={() => setPage(i)} className={cls("min-w-9 h-9 rounded-full text-sm font-semibold num", i === cur ? "bg-navy text-white" : "bg-paper-2 text-muted")}>{i + 1}</button>
+                <button key={i} onClick={() => setPage(i)} className={cls("min-w-9 h-9 rounded-full text-sm font-semibold num", i === cur ? "bg-navy text-on" : "bg-paper-2 text-muted")}>{i + 1}</button>
               ))}
             </div>
           )}

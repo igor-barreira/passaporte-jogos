@@ -85,3 +85,8 @@ A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própri
   - O Pedro entra depois e recebe as partidas dele.
   - Quem é de fora da turma recebe 403 em tudo, e um membro não lê o espaço privado do outro.
   - Carga: 10 contas, 15 pessoas e 300 partidas abrem em 0,4 s.
+
+## Cor de cada pessoa (25/12/2026)
+- Em Perfil → lápis → "Escolha a sua cor": 8 cores de peças de tabuleiro (`src/lib/theme.ts`). Fica em `Player.color` (só "me" escolhe) e vai para a turma no campo `cor` da pessoa. Sem cor, vale o azul original.
+- `applyTheme` troca as variáveis CSS (`--color-navy*`, `--color-accent`, `--color-on`, `--color-tint`, `--color-bar`). Texto sobre a cor usa sempre `text-on` ou `text-tint` (escuros no amarelo e no laranja), nunca `text-white`/`text-peach`. Link ou ícone no papel usa `text-accent`.
+- Resultado de partida não muda com o tema: a derrota usa `--color-loss`.

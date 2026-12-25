@@ -230,10 +230,10 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
               const on = players.includes(p.id);
               return (
                 <button key={p.id} onClick={() => togglePlayer(p.id)} aria-pressed={on}
-                  className={cls("relative flex flex-col items-center gap-1.5 rounded-2xl border p-3 transition-colors", on ? "border-navy ring-1 ring-navy bg-peach/50" : "border-line bg-card")}>
+                  className={cls("relative flex flex-col items-center gap-1.5 rounded-2xl border p-3 transition-colors", on ? "border-accent ring-1 ring-accent bg-peach/50" : "border-line bg-card")}>
                   <span className={cls("transition-opacity", !on && "opacity-55")}><Avatar player={p} size={48} /></span>
                   <span className="text-sm font-medium truncate max-w-full">{p.id === ME ? "Você" : p.name}</span>
-                  {on && <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-navy text-white flex items-center justify-center anim-pop"><Check size={13} strokeWidth={3} /></span>}
+                  {on && <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-navy text-on flex items-center justify-center anim-pop"><Check size={13} strokeWidth={3} /></span>}
                 </button>
               );
             })}
@@ -265,7 +265,7 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
                   );
                 })}
               </div>
-              <button className="btn btn-ghost mt-3 text-navy" onClick={() => {
+              <button className="btn btn-ghost mt-3 text-accent" onClick={() => {
                 const order = winner ? [winner, ...players.filter((x) => x !== winner)] : players;
                 const next = { ...rank }; order.forEach((id, i) => { next[id] = { ...(next[id] ?? { score: "" }), position: next[id]?.position || String(i + 1) }; });
                 setRank(next); setFull(true);
@@ -306,7 +306,7 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
           {!batch && effType !== "competitivo" && (
             <div className="grid grid-cols-2 gap-3">
               {(["vitoria", "derrota"] as const).map((o) => (
-                <button key={o} onClick={() => setOutcome(o)} className={cls("rounded-2xl border p-5 flex flex-col items-center gap-2 font-semibold transition-all", outcome === o ? (o === "vitoria" ? "border-leaf bg-leaf/10 text-leaf scale-[1.02]" : "border-navy bg-navy/8 text-navy scale-[1.02]") : "border-line bg-card")}>
+                <button key={o} onClick={() => setOutcome(o)} className={cls("rounded-2xl border p-5 flex flex-col items-center gap-2 font-semibold transition-all", outcome === o ? (o === "vitoria" ? "border-leaf bg-leaf/10 text-leaf scale-[1.02]" : "border-loss bg-loss/8 text-loss scale-[1.02]") : "border-line bg-card")}>
                   {o === "vitoria" ? <Trophy size={30} strokeWidth={1.6} /> : <Handshake size={30} strokeWidth={1.6} />}
                   {effType === "solo" ? (o === "vitoria" ? "Venci" : "Perdi") : o === "vitoria" ? "Vencemos" : "Perdemos"}
                 </button>
@@ -333,7 +333,7 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
           {batch && effType !== "competitivo" && (
             <div className="flex flex-col gap-2">
               <div className="card flex items-center gap-3 px-4 py-3"><Trophy size={20} className="text-leaf" /><span className="flex-1 font-medium">Vitórias</span><Stepper value={coopTally.w} onChange={(w) => setCoopTally({ ...coopTally, w })} /></div>
-              <div className="card flex items-center gap-3 px-4 py-3"><Handshake size={20} className="text-navy" /><span className="flex-1 font-medium">Derrotas</span><Stepper value={coopTally.l} onChange={(l) => setCoopTally({ ...coopTally, l })} /></div>
+              <div className="card flex items-center gap-3 px-4 py-3"><Handshake size={20} className="text-loss" /><span className="flex-1 font-medium">Derrotas</span><Stepper value={coopTally.l} onChange={(l) => setCoopTally({ ...coopTally, l })} /></div>
             </div>
           )}
           {batch && <p className="text-center mt-4 display text-2xl text-navy-ink num">{batchTotal} partida{batchTotal === 1 ? "" : "s"}</p>}
@@ -401,9 +401,9 @@ function Success({ matches, onClose, onView, showToast }: { matches: Match[]; on
         <p className="text-muted mt-1">{matches.length > 1 ? `Agora são ${count} partidas de ${game?.name}` : `${count}ª partida de ${game?.name}${winnerName && !win ? ` · ${winnerName} venceu` : ""}`}</p>
         {milestone && <div className="mt-4 rounded-2xl bg-gold/12 text-gold-ink font-semibold px-4 py-2 anim-pop">Marco de {milestone} partidas de {game?.name}!{milestone === 16 ? " Página completa." : ""}</div>}
         {levelUp && (
-          <div className="mt-4 w-full flex items-center gap-3 rounded-2xl bg-navy text-peach px-4 py-3 text-left anim-pop" style={{ animationDelay: "0.5s" }}>
+          <div className="mt-4 w-full flex items-center gap-3 rounded-2xl bg-navy text-tint px-4 py-3 text-left anim-pop" style={{ animationDelay: "0.5s" }}>
             <img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="w-12 h-12 object-contain shrink-0" />
-            <div><div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-peach/85">Novo nível · {levelUp.index}</div><div className="display text-2xl">{levelUp.name}</div></div>
+            <div><div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-tint/85">Novo nível · {levelUp.index}</div><div className="display text-2xl">{levelUp.name}</div></div>
           </div>
         )}
         {fresh.length > 0 && (

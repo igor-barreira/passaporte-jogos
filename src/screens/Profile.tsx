@@ -30,7 +30,7 @@ export function ProfileScreen() {
       <div className="card p-5 flex items-center gap-4">
         <button onClick={() => open({ kind: "playerForm", id: "me" })} className="relative shrink-0" aria-label="Editar perfil">
           <Avatar player={d.me} size={84} />
-          <span className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center ring-4 ring-card"><Pencil size={14} /></span>
+          <span className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-navy text-on flex items-center justify-center ring-4 ring-card"><Pencil size={14} /></span>
         </button>
         <div className="flex-1 min-w-0">
           <div className="display text-4xl text-navy-ink truncate">{d.me.name}</div>
@@ -54,7 +54,7 @@ export function ProfileScreen() {
       <div className="card divide-y divide-line mt-5">
         {links.map((l) => (
           <a key={l.href} href={l.href} className="flex items-center gap-4 px-4 py-3.5 hover:bg-paper-2/50">
-            <span className="w-10 h-10 rounded-xl bg-paper-2 text-navy flex items-center justify-center shrink-0"><l.icon size={20} strokeWidth={1.8} /></span>
+            <span className="w-10 h-10 rounded-xl bg-paper-2 text-accent flex items-center justify-center shrink-0"><l.icon size={20} strokeWidth={1.8} /></span>
             <div className="flex-1 min-w-0"><div className="font-semibold">{l.label}</div><div className="text-sm text-muted truncate">{l.sub}</div></div>
             <ChevronRight size={20} className="text-faint" />
           </a>

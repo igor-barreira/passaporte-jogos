@@ -39,7 +39,7 @@ export function resultOf(m: Match): { label: string; tone: "win" | "loss" | "coo
 
 export function ResultBadge({ m }: { m: Match }) {
   const r = resultOf(m);
-  const c = { win: "bg-stamp/10 text-stamp", loss: "bg-navy/10 text-navy", coop: "bg-leaf/12 text-leaf", neutral: "bg-paper-2 text-muted" }[r.tone];
+  const c = { win: "bg-stamp/10 text-stamp", loss: "bg-loss/10 text-loss", coop: "bg-leaf/12 text-leaf", neutral: "bg-paper-2 text-muted" }[r.tone];
   return <span className={cls("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide", c)}>{r.label}</span>;
 }
 

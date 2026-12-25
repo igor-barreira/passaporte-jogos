@@ -1,6 +1,8 @@
 /* Modelo de dados v2. Cada item guarda `u` (horário da última mudança) para a
    sincronização entre aparelhos decidir qual versão vale. */
 
+import type { ColorId } from "./theme";
+
 export type ID = string;
 
 export type GameStatus = "tenho" | "emprestado" | "vendido" | "joguei";
@@ -34,6 +36,8 @@ export interface Player {
   id: ID; // "me" = você
   name: string;
   photo?: ID | null;
+  /** cor do perfil (lib/theme.ts); vazio = azul original */
+  color?: ColorId | null;
   archived?: boolean;
   createdAt: string;
   u: number;

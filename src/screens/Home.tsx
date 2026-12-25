@@ -51,24 +51,24 @@ export function HomeScreen() {
       <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
       <div>
       {/* página de identificação do passaporte */}
-      <a href="#/perfil" className="block relative overflow-hidden rounded-2xl bg-navy text-peach p-5 md:p-6 pixel-box">
+      <a href="#/perfil" className="block relative overflow-hidden rounded-2xl bg-navy text-tint p-5 md:p-6 pixel-box">
         <img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="absolute -right-6 -bottom-8 w-44 h-44 object-contain opacity-[0.12]" />
         <div className="relative flex items-center gap-4">
           <Avatar player={d.me} size={64} />
           <div className="min-w-0">
-            <div className="text-[11px] uppercase tracking-[0.18em] text-peach/85">Titular · nível {d.level.index}</div>
+            <div className="text-[11px] uppercase tracking-[0.18em] text-tint/85">Titular · nível {d.level.index}</div>
             <div className="display text-[34px] leading-none truncate">{d.me.name}</div>
-            <div className="text-sm text-peach/80 mt-0.5">{d.level.name}</div>
+            <div className="text-sm text-tint/80 mt-0.5">{d.level.name}</div>
           </div>
         </div>
-        <div className="relative grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-peach/20">
+        <div className="relative grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-tint/20">
           {[["partidas", d.overall.total], ["vitórias", d.overall.wins], ["jogadas", Math.round(d.overall.minutes / 60)]].map(([l, v]) => (
-            <div key={l as string}><div className="display text-[30px] leading-none num">{v}</div><div className="text-[11px] uppercase tracking-[0.14em] text-peach/85 mt-1">{l === "jogadas" ? "horas" : l}</div></div>
+            <div key={l as string}><div className="display text-[30px] leading-none num">{v}</div><div className="text-[11px] uppercase tracking-[0.14em] text-tint/85 mt-1">{l === "jogadas" ? "horas" : l}</div></div>
           ))}
         </div>
         <div className="relative mt-4">
-          <div className="h-1.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full rounded-full bg-peach-2" style={{ width: `${d.overall.total ? d.level.pct : 0}%` }} /></div>
-          {!d.overall.total ? <div className="text-xs text-peach/85 mt-1.5">Cada partida registrada sobe você de nível</div> : d.level.next && <div className="text-xs text-peach/85 mt-1.5">Falta{d.level.toNext === 1 ? "" : "m"} {d.level.toNext} ponto{d.level.toNext === 1 ? "" : "s"} para {d.level.next.name}</div>}
+          <div className="h-1.5 rounded-full bg-on/10 overflow-hidden"><div className="h-full rounded-full bg-bar" style={{ width: `${d.overall.total ? d.level.pct : 0}%` }} /></div>
+          {!d.overall.total ? <div className="text-xs text-tint/85 mt-1.5">Cada partida registrada sobe você de nível</div> : d.level.next && <div className="text-xs text-tint/85 mt-1.5">Falta{d.level.toNext === 1 ? "" : "m"} {d.level.toNext} ponto{d.level.toNext === 1 ? "" : "s"} para {d.level.next.name}</div>}
         </div>
       </a>
 
@@ -95,7 +95,7 @@ export function HomeScreen() {
 
       {recent.length > 0 && (
         <div>
-          <SectionTitle action={<a href="#/diario" className="text-sm font-semibold text-navy flex items-center min-h-11 px-1">Diário <ChevronRight size={16} /></a>}>Últimas partidas</SectionTitle>
+          <SectionTitle action={<a href="#/diario" className="text-sm font-semibold text-accent flex items-center min-h-11 px-1">Diário <ChevronRight size={16} /></a>}>Últimas partidas</SectionTitle>
           <div className="card overflow-hidden divide-y divide-line">
             {groups.slice(0, 5).map((g) => g.length === 1 ? <MatchRow key={g[0].id} m={g[0]} /> : <GroupRow key={g[0].id} ms={g} />)}
           </div>

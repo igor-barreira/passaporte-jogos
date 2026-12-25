@@ -10,12 +10,12 @@ import { cls } from "../lib/util";
 
 const ICON: Record<DiaryType, { icon: typeof Trophy; cls: string }> = {
   vitoria: { icon: Trophy, cls: "bg-stamp text-white" },
-  derrota: { icon: XIcon, cls: "bg-navy text-white" },
+  derrota: { icon: XIcon, cls: "bg-loss text-white" },
   partida: { icon: Dices, cls: "bg-leather text-white" },
   lote: { icon: Layers, cls: "bg-rust text-white" },
   primeira: { icon: Sparkles, cls: "bg-peach text-rust" },
-  jogo: { icon: Library, cls: "bg-paper-2 text-navy" },
-  jogador: { icon: UserPlus, cls: "bg-paper-2 text-navy" },
+  jogo: { icon: Library, cls: "bg-paper-2 text-accent" },
+  jogador: { icon: UserPlus, cls: "bg-paper-2 text-accent" },
   conquista: { icon: Award, cls: "bg-gold text-white" },
   marco: { icon: StampIcon, cls: "bg-gold text-white" },
   sequencia: { icon: Flame, cls: "bg-stamp/15 text-stamp" },

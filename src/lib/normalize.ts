@@ -4,6 +4,7 @@
 import type { State, Game, Player, Match, WishItem, Participant, Named } from "./types";
 import { CATEGORY_OPTIONS } from "./presets";
 import { todayISO } from "./dates";
+import { colorId } from "./theme";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -28,7 +29,7 @@ function game(g: Any): Game {
   };
 }
 function player(p: Any): Player {
-  return { id: p.id, name: str(p.name, "Jogador") || "Jogador", photo: photoId(p.photo), archived: !!p.archived, createdAt: isoDay(p.createdAt), u: numOr(p.u, 0) };
+  return { id: p.id, name: str(p.name, "Jogador") || "Jogador", photo: photoId(p.photo), color: colorId(p.color), archived: !!p.archived, createdAt: isoDay(p.createdAt), u: numOr(p.u, 0) };
 }
 function participant(p: Any): Participant | null {
   if (!p || typeof p.playerId !== "string") return null;

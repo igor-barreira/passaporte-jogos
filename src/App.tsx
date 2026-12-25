@@ -87,7 +87,7 @@ function Screen({ route }: { route: Route }) {
 
 function Splash() {
   return (
-    <div className="min-h-dvh flex flex-col items-center justify-center bg-navy text-peach">
+    <div className="min-h-dvh flex flex-col items-center justify-center bg-navy text-tint">
       <img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="w-28 h-28 object-contain anim-pop" />
       <div className="display text-3xl mt-4 tracking-wider">Passaporte</div>
     </div>
@@ -101,27 +101,27 @@ function Sidebar({ route }: { route: Route }) {
   const item = (x: (typeof PRIMARY)[number]) => {
     const active = cur === keyOf(x.r);
     return (
-      <a key={keyOf(x.r)} href={href(x.r)} className={cls("flex items-center gap-3 rounded-xl px-3 min-h-10 text-[15px] transition-colors", active ? "bg-white/12 text-white font-semibold" : "text-white/70 hover:text-white hover:bg-white/6")}>
+      <a key={keyOf(x.r)} href={href(x.r)} className={cls("flex items-center gap-3 rounded-xl px-3 min-h-10 text-[15px] transition-colors", active ? "bg-on/12 text-on font-semibold" : "text-on/70 hover:text-on hover:bg-on/6")}>
         <x.icon size={18} strokeWidth={1.8} /> {x.label}
       </a>
     );
   };
   return (
-    <aside className="side-scroll hidden md:flex w-64 shrink-0 sticky top-0 h-dvh overflow-y-auto overscroll-contain flex-col bg-navy-deep text-white p-4">
+    <aside className="side-scroll hidden md:flex w-64 shrink-0 sticky top-0 h-dvh overflow-y-auto overscroll-contain flex-col bg-navy-deep text-on p-4">
       <a href="#/" className="flex items-center gap-3 px-2 py-2">
         <img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="w-11 h-11 object-contain" />
-        <div><div className="display text-[26px] text-peach leading-none">Passaporte</div><div className="text-[11px] uppercase tracking-[0.18em] text-white/75">de jogos</div></div>
+        <div><div className="display text-[26px] text-tint leading-none">Passaporte</div><div className="text-[11px] uppercase tracking-[0.18em] text-on/75">de jogos</div></div>
       </a>
       <button onClick={() => open({ kind: "wizard" })} className="btn btn-stamp mt-5 mb-4 w-full"><Plus size={18} /> Registrar partida</button>
-      <button onClick={() => open({ kind: "search" })} className="flex items-center gap-3 rounded-xl px-3 min-h-10 text-white/70 hover:text-white hover:bg-white/6 mb-2"><Search size={18} strokeWidth={1.8} /> Buscar</button>
+      <button onClick={() => open({ kind: "search" })} className="flex items-center gap-3 rounded-xl px-3 min-h-10 text-on/70 hover:text-on hover:bg-on/6 mb-2"><Search size={18} strokeWidth={1.8} /> Buscar</button>
       <nav className="flex flex-col gap-0.5">{PRIMARY.map(item)}</nav>
-      <div className="pixel text-[9px] uppercase tracking-[0.08em] text-white/70 mt-6 mb-2 px-3">Mais</div>
+      <div className="pixel text-[9px] uppercase tracking-[0.08em] text-on/70 mt-6 mb-2 px-3">Mais</div>
       <nav className="flex flex-col gap-0.5">{SECONDARY.map(item)}</nav>
-      <div className="mt-auto pt-4"><div className="rounded-2xl bg-white/6 p-3">
-        <div className="pixel text-[9px] uppercase tracking-[0.06em] text-white/75 mb-1">Nível {level.index}</div>
-        <div className="display text-xl text-peach">{level.name}</div>
-        <div className="h-1.5 rounded-full bg-white/10 mt-2 overflow-hidden"><div className="h-full bg-peach-2 rounded-full" style={{ width: `${level.pct}%` }} /></div>
-        <div className="text-xs text-white/75 mt-1.5 num">{overall.total} partidas registradas</div>
+      <div className="mt-auto pt-4"><div className="rounded-2xl bg-on/6 p-3">
+        <div className="pixel text-[9px] uppercase tracking-[0.06em] text-on/75 mb-1">Nível {level.index}</div>
+        <div className="display text-xl text-tint">{level.name}</div>
+        <div className="h-1.5 rounded-full bg-on/10 mt-2 overflow-hidden"><div className="h-full bg-bar rounded-full" style={{ width: `${level.pct}%` }} /></div>
+        <div className="text-xs text-on/75 mt-1.5 num">{overall.total} partidas registradas</div>
       </div></div>
     </aside>
   );
@@ -134,7 +134,7 @@ function BottomNav({ route }: { route: Route }) {
   const tab = (x: (typeof PRIMARY)[number]) => {
     const active = cur === keyOf(x.r) || (x.r.name === "perfil" && ["jogadores", "estatisticas", "conquistas", "config"].includes(cur));
     return (
-      <a key={x.label} href={href(x.r)} className={cls("flex flex-col items-center justify-center gap-1 min-h-14 text-[11px] font-semibold transition-colors", active ? "text-peach" : "text-white/75")}>
+      <a key={x.label} href={href(x.r)} className={cls("flex flex-col items-center justify-center gap-1 min-h-14 text-[11px] font-semibold transition-colors", active ? "text-tint" : "text-on/75")}>
         <x.icon size={22} strokeWidth={active ? 2.1 : 1.7} />{x.label}
       </a>
     );
@@ -142,7 +142,7 @@ function BottomNav({ route }: { route: Route }) {
   /* iPhone (app na tela inicial): ao abrir, o iOS calcula a tela mais curta até o primeiro toque e a barra fica
      alta, com uma faixa clara embaixo. O ::after estende o azul para baixo, então essa faixa nunca aparece. */
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-navy-deep/97 backdrop-blur border-t border-white/10 pb-[env(safe-area-inset-bottom)] after:content-[''] after:absolute after:top-full after:inset-x-0 after:h-40 after:bg-navy-deep/97">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-navy-deep/97 backdrop-blur border-t border-on/10 pb-[env(safe-area-inset-bottom)] after:content-[''] after:absolute after:top-full after:inset-x-0 after:h-40 after:bg-navy-deep/97">
       <div className="grid grid-cols-5 max-w-lg mx-auto">
         {tab(a)}{tab(b)}
         <div className="flex items-center justify-center">

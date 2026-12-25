@@ -10,7 +10,7 @@ import { cls, plural } from "../lib/util";
 /* Gráficos de uma série só: tom único (azul do passaporte), barras finas com ponta
    arredondada, valor escrito ao lado e detalhe ao tocar. Mapa de calor = 1 matiz claro→escuro. */
 
-const HEAT = ["#EFE5D8", "#C9D4E2", "#93A9C6", "#5E7FA6", "#3C5A7F", "#1A2C44"];
+const HEAT = ["#EFE5D8", "var(--heat-1, #C9D4E2)", "var(--heat-2, #93A9C6)", "var(--heat-3, #5E7FA6)", "var(--color-navy)", "var(--color-navy-ink)"];
 
 export function StatsScreen() {
   const s = useStore((x) => x.s);

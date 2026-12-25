@@ -27,12 +27,13 @@ import type { State, Match, Game, Player, WishItem, Participant } from "../lib/t
 import { mergeStates } from "../lib/merge";
 import { normalize, uid as newId } from "../lib/util";
 import { todayISO } from "../lib/dates";
+import { colorId } from "../lib/theme";
 import { tick, observe } from "../lib/clock";
 import { getPhotoBlob, putPhoto, blobToDataUrl, dataUrlToBlob, compressImage, setRemotePhotoLoader, referencedPhotos } from "../lib/db";
 
 /* ------------------------------ tipos remotos ------------------------------ */
 
-interface RPerson { nome: string; foto?: string | null; uid?: string | null; u: number; apagado?: boolean; criadoPor?: string }
+interface RPerson { nome: string; foto?: string | null; cor?: string | null; uid?: string | null; u: number; apagado?: boolean; criadoPor?: string }
 interface RPart { pessoa: string; position?: number | null; score?: number | null; mvp?: boolean }
 interface RMatch {
   jogo: string; modo?: string | null; expansoes?: string[]; date: string; time?: string; location?: string;
@@ -166,11 +167,12 @@ async function becomePerson(g: string, pid: string | null) {
   const name = me!.displayName || local.profile.name || "Eu";
   const t = tick();
   let p = pid;
-  if (p) await setDoc(doc(db, "grupos", g, "pessoas", p), { uid: me!.uid, u: t }, { merge: true });
+  const cor = local.players.find((x) => x.id === ME)?.color ?? undefined;
+  if (p) await setDoc(doc(db, "grupos", g, "pessoas", p), { uid: me!.uid, cor, u: t }, { merge: true });
   else {
     p = `pessoa_${me!.uid}`;
     const meLocal = local.players.find((x) => x.id === ME);
-    await setDoc(doc(db, "grupos", g, "pessoas", p), { nome: local.onboardingDone ? meLocal?.name || name : name, foto: meLocal?.photo ?? null, uid: me!.uid, u: t, criadoPor: me!.uid });
+    await setDoc(doc(db, "grupos", g, "pessoas", p), { nome: local.onboardingDone ? meLocal?.name || name : name, foto: meLocal?.photo ?? null, cor, uid: me!.uid, u: t, criadoPor: me!.uid });
   }
   await linkUser(g, p);
   set({ claimable: [] });
@@ -261,12 +263,12 @@ function remoteAsLocal(local: State): State {
   const hidden = priv?.hidden ?? {};
   const mine = people.get(myPid!);
   const players: Player[] = [];
-  players.push({ id: ME, name: mine?.nome || me?.displayName || local.profile.name || "Eu", photo: mine?.foto ?? null, createdAt: todayISO(), u: mine?.u ?? 0 });
+  players.push({ id: ME, name: mine?.nome || me?.displayName || local.profile.name || "Eu", photo: mine?.foto ?? null, color: colorId(mine?.cor), createdAt: todayISO(), u: mine?.u ?? 0 });
   people.forEach((p, pid) => {
     if (pid === myPid) return;
     if (p.apagado) { del[`players:${pid}`] = Math.max(del[`players:${pid}`] || 0, p.u); return; }
     const h = hidden[pid] || 0;
-    players.push({ id: pid, name: p.nome, photo: p.foto ?? null, archived: h > 0, createdAt: todayISO(), u: Math.max(p.u, Math.abs(h)) });
+    players.push({ id: pid, name: p.nome, photo: p.foto ?? null, color: colorId(p.cor), archived: h > 0, createdAt: todayISO(), u: Math.max(p.u, Math.abs(h)) });
   });
 
   // jogos: a coleção da pessoa + os que só aparecem em partidas da turma ("já joguei")
@@ -351,9 +353,9 @@ async function pushNow() {
     for (const p of s.players) {
       const pid = p.id === ME ? myPid : p.id;
       const r = people.get(pid);
-      const changed = !r || r.apagado ? true : (p.name !== r.nome || (p.photo ?? null) !== (r.foto ?? null));
+      const changed = !r || r.apagado ? true : (p.name !== r.nome || (p.photo ?? null) !== (r.foto ?? null) || (p.color ?? null) !== colorId(r.cor));
       if (changed && p.u > (r?.u ?? -1)) {
-        const data: Partial<RPerson> = { nome: p.name, foto: p.photo ?? null, u: p.u, apagado: false };
+        const data: Partial<RPerson> = { nome: p.name, foto: p.photo ?? null, cor: p.color ?? null, u: p.u, apagado: false };
         if (!r) { data.uid = p.id === ME ? me.uid : null; data.criadoPor = me.uid; }
         batch.set(doc(db, "grupos", g, "pessoas", pid), data, { merge: true }); n++;
         if (p.photo) photos.add(p.photo);

@@ -27,6 +27,13 @@
   --color-navy: #3c5a7f;
   --color-navy-deep: #26405f;
   --color-navy-ink: #1a2c44;
+  /* cor da pessoa (lib/theme.ts troca estas e as navy): texto sobre a cor, destaque sobre a cor, barra de nível, links no papel */
+  --color-on: #ffffff;
+  --color-tint: #f9dac0;
+  --color-bar: #f2c48d;
+  --color-accent: #3c5a7f;
+  /* derrota: fixa, não muda com a cor da pessoa */
+  --color-loss: #3c5a7f;
   --color-peach: #f9dac0;
   --color-peach-2: #f2c48d;
   --color-stamp: #b03f28;
@@ -56,7 +63,7 @@
   #root { position: relative; z-index: 1; }
   html.lock-cover, html.lock-cover body { overflow: hidden; height: 100%; overscroll-behavior: none; background: var(--color-navy); }
   button, a, [role="button"] { touch-action: manipulation; }
-  :focus-visible { outline: 2px solid var(--color-navy); outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
   ::selection { background: var(--color-peach); }
   input, select, textarea { font-size: 16px; } /* evita o zoom do iPhone */
   .num { font-variant-numeric: tabular-nums; }
@@ -75,14 +82,14 @@
     @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-ink placeholder:text-faint;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .input:focus { outline: none; border-color: var(--color-navy); box-shadow: 0 0 0 3px rgb(60 90 127 / 0.15); }
+  .input:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-navy) 15%, transparent); }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 min-h-11 font-semibold text-[15px] select-none;
     transition: transform 0.1s var(--ease-out), box-shadow 0.1s var(--ease-out), background-color 0.15s, opacity 0.15s;
   }
   .btn:active:not(:disabled) { transform: translateY(1px); }
   .btn:disabled { opacity: 0.45; }
-  .btn-primary { @apply bg-navy text-white; box-shadow: 0 3px 0 var(--color-navy-ink); }
+  .btn-primary { @apply bg-navy text-on; box-shadow: 0 3px 0 var(--color-navy-ink); }
   /* botão cheio "afunda" ao apertar, como no app original */
   .btn-primary:active:not(:disabled), .btn-stamp:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
   .btn-primary:hover:not(:disabled) { background: var(--color-navy-deep); }
@@ -95,7 +102,7 @@
     @apply inline-flex items-center gap-1.5 rounded-lg border-2 border-line bg-card px-3.5 min-h-10 text-sm text-ink select-none;
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
   }
-  .chip[aria-pressed="true"] { @apply bg-navy text-white; border-color: var(--pixel-border); box-shadow: 2px 2px 0 var(--pixel-border); }
+  .chip[aria-pressed="true"] { @apply bg-navy text-on; border-color: var(--pixel-border); box-shadow: 2px 2px 0 var(--pixel-border); }
   .perforation { background-image: radial-gradient(circle, var(--color-line) 1.2px, transparent 1.5px); background-size: 10px 4px; background-repeat: repeat-x; height: 4px; }
   .scroll-x { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .scroll-x::-webkit-scrollbar { display: none; }

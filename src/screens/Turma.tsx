@@ -60,9 +60,9 @@ function AuthCard() {
   return (
     <>
       {pendingInvite() && (
-        <div className="rounded-2xl bg-navy text-peach p-4 mb-4">
+        <div className="rounded-2xl bg-navy text-tint p-4 mb-4">
           <div className="display text-2xl">Você foi convidado</div>
-          <p className="text-sm text-peach/90 mt-0.5">Crie sua conta (ou entre) para fazer parte da turma. As partidas em que você jogou aparecem no seu passaporte.</p>
+          <p className="text-sm text-tint/90 mt-0.5">Crie sua conta (ou entre) para fazer parte da turma. As partidas em que você jogou aparecem no seu passaporte.</p>
         </div>
       )}
       <form className="card p-5" onSubmit={submit}>
@@ -128,7 +128,7 @@ function Claim() {
       <p className="text-sm text-muted mt-1">Alguém da turma pode ter te marcado antes de você ter o app. Se for você, toque no seu nome e essas partidas entram no seu passaporte.</p>
       <div className="grid grid-cols-2 gap-2 mt-4">
         {claimable.map((p) => (
-          <button key={p.pid} disabled={busy} onClick={() => cloud.claim(p.pid)} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left hover:border-navy">
+          <button key={p.pid} disabled={busy} onClick={() => cloud.claim(p.pid)} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left hover:border-accent">
             <Avatar player={{ name: p.name, photo: p.photo ?? null }} size={40} />
             <span className="font-semibold truncate">{p.name}</span>
           </button>
@@ -151,15 +151,15 @@ function GroupHome() {
   };
   return (
     <>
-      <div className="rounded-3xl bg-navy text-peach p-5 relative overflow-hidden">
+      <div className="rounded-3xl bg-navy text-tint p-5 relative overflow-hidden">
         <img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="absolute -right-6 -bottom-8 w-40 h-40 object-contain opacity-[0.12]" />
         <div className="relative">
-          <div className="text-[11px] uppercase tracking-[0.16em] text-peach/85">{plural(withApp.length, "pessoa", "pessoas")} com o app · {plural(guests.length, "marcada", "marcadas")} sem o app</div>
+          <div className="text-[11px] uppercase tracking-[0.16em] text-tint/85">{plural(withApp.length, "pessoa", "pessoas")} com o app · {plural(guests.length, "marcada", "marcadas")} sem o app</div>
           <div className="flex -space-x-2 mt-3">
             {withApp.slice(0, 10).map((p) => <span key={p.pid} className="ring-2 ring-navy rounded-full"><Avatar player={{ name: p.name, photo: p.photo ?? null }} size={38} /></span>)}
           </div>
           <button className="btn bg-peach text-navy-ink mt-4" onClick={share}>{copied ? <><Check size={17} /> Link copiado</> : <><Share2 size={17} /> Convidar pessoas</>}</button>
-          <p className="text-xs text-peach/85 mt-2">Quem abrir o link cria a conta e entra na turma. Quem já foi marcado numa partida escolhe o próprio nome.</p>
+          <p className="text-xs text-tint/85 mt-2">Quem abrir o link cria a conta e entra na turma. Quem já foi marcado numa partida escolhe o próprio nome.</p>
         </div>
       </div>
 
