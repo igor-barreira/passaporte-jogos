@@ -96,12 +96,11 @@ export function overallStats(games: Game[], matches: Match[], pid: ID = ME) {
   };
 }
 
-/** H-index de jogos: o maior N tal que N jogos foram jogados N vezes ou mais. */
-export function hIndex(matches: Match[]) {
-  const counts = [...matchesByGame(matches).values()].map((l) => l.length).sort((a, b) => b - a);
-  let h = 0;
-  while (h < counts.length && counts[h] >= h + 1) h++;
-  return h;
+/** Quantos jogos foram jogados pelo menos `min` vezes. */
+export function frequentGames(matches: Match[], min = 5) {
+  const n = new Map<string, number>();
+  matches.forEach((m) => n.set(m.gameId, (n.get(m.gameId) ?? 0) + 1));
+  return [...n.values()].filter((x) => x >= min).length;
 }
 
 /** Sequência de semanas seguidas com pelo menos uma partida (atual e recorde). */

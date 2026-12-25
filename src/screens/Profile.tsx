@@ -6,7 +6,6 @@ import { useDerived } from "../store/derived";
 import { PageHeader } from "../ui/parts";
 import { Avatar, Stamp, Bar } from "../ui/ui";
 import { AchIconView } from "../ui/icons";
-import { hIndex } from "../lib/stats";
 import { fmtMinutes } from "../lib/dates";
 
 export function ProfileScreen() {
@@ -17,7 +16,7 @@ export function ProfileScreen() {
   const d = useDerived();
   const unlocked = d.achievements.filter((a) => a.unlocked).sort((a, b) => ((b.unlockedOn ?? "") > (a.unlockedOn ?? "") ? 1 : -1));
   const links = [
-    { href: "#/estatisticas", icon: BarChart3, label: "Estatísticas", sub: `${d.overall.winRate}% de vitórias · H-index ${hIndex(s.matches)}` },
+    { href: "#/estatisticas", icon: BarChart3, label: "Estatísticas", sub: d.overall.total ? `${d.overall.winRate}% de vitórias · ${fmtMinutes(d.overall.minutes)} de jogo` : "Suas vitórias, tempo de jogo e mais" },
     { href: "#/conquistas", icon: Award, label: "Conquistas", sub: `${unlocked.length} de ${d.achievements.length}` },
     { href: "#/turma", icon: UsersRound, label: "Conta e turma", sub: cloudSub },
     { href: "#/jogadores", icon: Users, label: "Jogadores", sub: `${d.others.length} amigo${d.others.length === 1 ? "" : "s"}` },

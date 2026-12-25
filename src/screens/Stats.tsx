@@ -3,7 +3,7 @@ import { useStore } from "../store/store";
 import { useDerived } from "../store/derived";
 import { PageHeader, StatTile } from "../ui/parts";
 import { SectionTitle, GameCover, EmptyState, Bar } from "../ui/ui";
-import { overallStats, hIndex, weekStreaks, winRateByPlayerCount, countByDate, isWinFor, ME, MIN_SAMPLE, matchesByGame } from "../lib/stats";
+import { overallStats, frequentGames, weekStreaks, winRateByPlayerCount, countByDate, isWinFor, ME, MIN_SAMPLE, matchesByGame } from "../lib/stats";
 import { fmtMinutes, MONTHS_SHORT, WEEKDAYS_SHORT, todayISO, fmtDate, parseISO } from "../lib/dates";
 import { cls, plural } from "../lib/util";
 
@@ -42,7 +42,7 @@ export function StatsScreen() {
         <StatTile label="vitórias" value={`${o.winRate}%`} sub={`${o.wins} de ${o.total}`} />
         <StatTile label="tempo jogado" value={<span className="text-[30px]">{fmtMinutes(o.minutes)}</span>} sub="pela duração média de cada jogo" />
         <StatTile label="jogos diferentes" value={o.distinctGames} sub={`com ${o.opponents} pessoa${o.opponents === 1 ? "" : "s"}`} />
-        <StatTile label="H-index" value={hIndex(matches)} sub="N jogos jogados N vezes ou mais" />
+        <StatTile label="jogos frequentes" value={frequentGames(matches)} sub="jogados 5 vezes ou mais" />
         <StatTile label={streak.current === 1 ? "semana seguida" : "semanas seguidas"} value={streak.current} sub={`recorde: ${plural(streak.best, "semana", "semanas")}`} />
       </div>
 
