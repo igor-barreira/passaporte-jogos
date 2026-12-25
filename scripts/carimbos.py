@@ -26,7 +26,7 @@ def modelo(p: Path, kind: str):
     im.resize((1024, 1024), Image.LANCZOS).save(p)
 
 def main():
-    mol, des = SRC / "1 Molduras", SRC / "2 Desenhos"
+    mol, des, con = SRC / "1 Molduras", SRC / "2 Desenhos", SRC / "3 Concepts"
     mol.mkdir(parents=True, exist_ok=True); OUT.mkdir(parents=True, exist_ok=True)
     for _, nome, _, _ in TEMAS: (des / nome).mkdir(parents=True, exist_ok=True)
     mod = SRC / "Modelos"; mod.mkdir(exist_ok=True)
@@ -37,10 +37,13 @@ def main():
     ok = {f"moldura-{n}" for n in ns} | {f"moldura-{t[0]}-{n}" for t in TEMAS for n in ns}
     for i, _, _, m in [(f[0], f[1], f[2], f[3]) for f in FAMS]: ok |= {i} | {f"{i}-{n + 1}" for n in range(len(m.split(",")))}
     art, warn = {}, []
-    for f in sorted(p for d in (mol, des) for p in d.rglob("*") if p.suffix.lower() in (".png", ".webp")):
+    # a arte final vem primeiro; o concept só entra onde ela ainda falta
+    files = [(p, d == con) for d in (mol, des, con) for p in sorted(d.rglob("*")) if p.suffix.lower() in (".png", ".webp") and not p.name.startswith("_")]
+    for f, concept in files:
         key = unicodedata.normalize("NFD", f.stem.strip().lower()).encode("ascii", "ignore").decode().replace(" ", "-").replace("_", "-")
         cor = key.endswith("-cor"); key = key[:-4] if cor else key
         if key not in ok: warn.append(f"{f.name}: nome desconhecido, confira na LISTA.txt"); continue
+        if key in art and concept: continue
         if key in art: warn.append(f"{f.name}: arte repetida, ficou a primeira"); continue
         im = Image.open(f).convert("RGBA")
         if im.width != im.height: warn.append(f"{f.name}: {im.width}x{im.height} não é quadrada, centralizei")
@@ -54,20 +57,21 @@ def main():
         sq.thumbnail((640, 640), Image.LANCZOS)
         b = io.BytesIO(); sq.save(b, "WEBP", quality=88, method=6); data = b.getvalue()
         name = f"{key}.{hashlib.md5(data).hexdigest()[:8]}.webp"; (OUT / name).write_bytes(data)
-        art[key] = (f"carimbos/{name}", cor)
+        art[key] = (f"carimbos/{name}", cor, concept)
     keep = {Path(v[0]).name for v in art.values()}
     for p in OUT.glob("*.webp"):  # só o que este script gerou
         if p.name not in keep and re.search(r"\.[0-9a-f]{8}\.webp$", p.name): p.unlink()
-    lines = "".join(f'  "{k}": {{ src: "{s}", cor: {str(c).lower()} }},\n' for k, (s, c) in sorted(art.items()))
-    (APP / "src/lib/carimbosArte.ts").write_text(f'/* Gerado por scripts/carimbos.py (npm run carimbos). Não editar à mão. */\nexport const ARTE: Record<string, {{ src: string; cor: boolean }}> = {{\n{lines}}};\n', encoding="utf-8", newline="\n")
+    lines = "".join(f'  "{k}": {{ src: "{s}", cor: {str(c).lower()}{", concept: true" if t else ""} }},\n' for k, (s, c, t) in sorted(art.items()))
+    (APP / "src/lib/carimbosArte.ts").write_text(f'/* Gerado por scripts/carimbos.py (npm run carimbos). Não editar à mão. */\nexport const ARTE: Record<string, {{ src: string; cor: boolean; concept?: boolean }}> = {{\n{lines}}};\n', encoding="utf-8", newline="\n")
 
-    base = [f"moldura-{n}" for n in ns] + [f[0] for f in FAMS]; got = sum(k in art for k in base)
-    mark = lambda k: "[x]" if k in art else "[ ]"
+    base = [f"moldura-{n}" for n in ns] + [f[0] for f in FAMS]; feito = lambda k: k in art and not art[k][2]; got = sum(map(feito, base))
+    mark = lambda k: "[x]" if feito(k) else "[ ]"
     L = [f"CARIMBOS: {got} de {len(base)} artes prontas (este arquivo se atualiza sozinho)", "",
          "COMO DESENHAR", "- PNG 1024 x 1024. Desenhe em PRETO com fundo transparente ou branco: o app pinta na cor do tema.",
          "- Quer colorido? Termine o nome com -cor (ex.: aventureiro-cor.png).",
          "- Desenho: só a figura, dentro do círculo, sem texto. Traço grosso: no celular ele aparece com 1,5 cm.",
          "- Moldura: deixe vazios o centro e a faixa vermelha do modelo (ali o app escreve o nome e a data).",
+         "- Esboço de cada um em \"3 Concepts\" (SVG abre no Illustrator). O app usa o concept até a sua arte chegar.",
          "- Nível III com figura diferente? Salve aventureiro-3.png. Moldura só de um tema? moldura-gloria-3.png. (opcional)", "",
          "1 MOLDURAS"] + [f"  {mark(f'moldura-{n}')} moldura-{n}.png   {t}" for n, t in zip(ns, ("nível I, simples", "nível II, trabalhada", "nível III, a mais rica", "carimbos únicos (Façanhas)"))]
     for tid, nome, frase, cor in TEMAS:
@@ -77,6 +81,6 @@ def main():
                 txt = re.findall(r'[`"]([^`"]{12,})[`"]', tx); d = (txt[-1] if txt else "").replace("${n}", " / ".join(x.strip() for x in m.split(",")))
                 L.append(f"  {mark(i)} {i + '.png':<24}{n}: {d}")
     (SRC / "LISTA.txt").write_text("\n".join(L) + "\n", encoding="utf-8-sig")
-    print(f"{len(art)} artes no app; {got} de {len(base)} principais prontas"); [print("AVISO", w) for w in warn]
+    print(f"{len(art)} artes no app ({sum(v[2] for v in art.values())} concepts); {got} de {len(base)} principais prontas"); [print("AVISO", w) for w in warn]
 
 main()

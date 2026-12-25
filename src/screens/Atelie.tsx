@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Check, ImageUp } from "lucide-react";
 import { PageHeader } from "../ui/parts";
-import { SectionTitle, Segmented } from "../ui/ui";
+import { SectionTitle, Segmented, Sheet } from "../ui/ui";
 import { Carimbo, RaridadeTag } from "../ui/Carimbo";
 import { ARTE } from "../lib/carimbosArte";
 import { FAMILIAS, TEMAS, raridadeDe, type Arte, type Familia } from "../lib/carimbos";
+import { IDEIAS, REFS } from "../lib/carimbosConcepts";
 import { cls } from "../lib/util";
 
 /* Ateliê (#/atelie): para quem desenha. Mostra o que falta, o nome de cada arquivo e
@@ -18,7 +19,8 @@ export function AtelieScreen() {
   const load = async (f: File | null, mode: "tinta" | "cor") => { setFile(f); if (f) setArt({ src: await prepare(f, mode === "tinta").catch(() => ""), cor: mode === "cor" }); };
   const fam = FAMILIAS.find((f) => f.id === famId)!;
   const need = [...["1", "2", "3", "unica"].map((n) => `moldura-${n}`), ...FAMILIAS.map((f) => f.id)];
-  const has = (n: string) => !!ARTE[n];
+  const has = (n: string) => !!ARTE[n] && !ARTE[n].concept;
+  const [big, setBig] = useState<Familia | null>(null);
   const got = need.filter(has).length;
   const levels = (f: Familia) => f.metas.map((_, i) => i + 1);
   return (
@@ -41,7 +43,7 @@ export function AtelieScreen() {
       </div>
 
       <SectionTitle>Molduras</SectionTitle>
-      <div className="card divide-y divide-line">{need.slice(0, 4).map((n) => <FileRow key={n} name={n} ok={has(n)} />)}</div>
+      <div className="card divide-y divide-line">{need.slice(0, 4).map((n) => <div key={n}><FileRow name={n} ok={has(n)} /><p className="text-sm text-muted px-2 pb-2">{IDEIAS[n]}</p></div>)}</div>
       {TEMAS.map((t) => (
         <section key={t.id}>
           <SectionTitle><span style={{ color: t.cor }}>{t.nome}</span></SectionTitle>
@@ -49,18 +51,29 @@ export function AtelieScreen() {
             {FAMILIAS.filter((f) => f.tema === t.id).map((f) => (
               <div key={f.id} className="card p-3">
                 <FileRow name={f.id} ok={has(f.id)} />
-                <div className="flex justify-around mt-1">{levels(f).map((n) => <span key={n} className="flex flex-col items-center gap-1"><Carimbo fam={f} nivel={n} raridade={raridadeDe(f, n)} date="25 dez 2026" size={92} /><RaridadeTag r={raridadeDe(f, n)} /></span>)}</div>
+                <p className="text-sm text-muted px-2">{IDEIAS[f.id]}</p>
+                <button onClick={() => setBig(f)} aria-label={`Ampliar ${f.nome}`} className="w-full flex justify-around mt-3">{levels(f).map((n) => <span key={n} className="flex flex-col items-center gap-1"><Carimbo fam={f} nivel={n} raridade={raridadeDe(f, n)} date="25 dez 2026" size={92} /><RaridadeTag r={raridadeDe(f, n)} /></span>)}</button>
               </div>
             ))}
           </div>
         </section>
       ))}
+      <SectionTitle>Referências</SectionTitle>
+      <div className="card divide-y divide-line">{REFS.map((r) => <a key={r.url} href={r.url} target="_blank" rel="noreferrer" className="block px-4 py-3"><span className="font-semibold underline underline-offset-2">{r.nome}</span><span className="block text-sm text-muted">{r.porque}</span></a>)}</div>
+      {big && (
+        <Sheet title={big.nome} onClose={() => setBig(null)}>
+          <div className="flex flex-col items-center gap-5 pb-4 text-center">
+            <p className="text-muted">{IDEIAS[big.id]}</p>
+            {levels(big).map((n) => <Carimbo key={n} fam={big} nivel={n} raridade={raridadeDe(big, n)} date="25 dez 2026" size={280} />)}
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }
 
 function FileRow({ name, ok }: { name: string; ok: boolean }) {
-  return <div className="flex items-center gap-2 px-2 py-2 text-sm"><code className="flex-1 truncate">{name}.png</code><span className={cls("flex items-center gap-1", ok ? "text-leaf font-semibold" : "text-muted")}>{ok ? <><Check size={15} /> pronta</> : "falta"}</span></div>;
+  return <div className="flex items-center gap-2 px-2 py-2 text-sm"><code className="flex-1 truncate">{name}.png</code><span className={cls("flex items-center gap-1", ok ? "text-leaf font-semibold" : "text-muted")}>{ok ? <><Check size={15} /> pronta</> : ARTE[name] ? "concept" : "falta"}</span></div>;
 }
 
 /** Mesma conta do scripts/carimbos.py: preto vira tinta, branco vira transparente. */

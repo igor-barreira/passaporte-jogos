@@ -130,5 +130,6 @@ A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própri
 - **Lista única:** `src/lib/carimbos.ts` (`TEMAS`, `FAMILIAS`). Nova conquista = uma linha; o `id` é o nome do arquivo do desenho. 35 conquistas (27 com três níveis + 8 únicas) = 89 carimbos com 39 artes.
 - **Artes:** `..\Carimbos` (`1 Molduras`, `2 Desenhos\<tema>`, `Modelos`, `LISTA.txt` com o que falta). `npm run carimbos` confere, converte e gera `public/carimbos` e `src/lib/carimbosArte.ts`; depois é commit + push. Sem arte, aparece o provisório (ícone + moldura SVG).
 - **Variações opcionais:** `aventureiro-3.png` (desenho só daquele nível), `moldura-gloria-3.png` (moldura só daquele tema), sufixo `-cor` (mantém as cores do arquivo).
+- **Concepts:** `Carimbos\3 Concepts` tem um esboço SVG + PNG de cada arte. O app usa o concept até existir arte final em `1 Molduras`/`2 Desenhos` (marcado `concept: true` em `carimbosArte.ts`). Ideias e referências em `src/lib/carimbosConcepts.ts`.
 - **Ateliê** (`#/atelie`, sem botão no app): todos os carimbos montados, o que falta e teste de um PNG nas molduras, sem publicar.
 - As conquistas são calculadas das partidas, não salvas: mudar metas não exige migração. "Colecionador" não conta jogos vendidos nem só jogados.

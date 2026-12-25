@@ -95,7 +95,7 @@ export const ROMANO = ["", "I", "II", "III"];
 /** 0 comum … 4 lendário: dificuldade + nível. Carimbo único já começa raro. */
 export const raridadeDe = (f: Familia, nivel: number) => Math.min(4, f.metas.length === 1 ? f.dif + 1 : f.dif + nivel - 2);
 
-export interface Arte { src: string; cor: boolean }
+export interface Arte { src: string; cor: boolean; /** esboço provisório, ainda não é a arte final */ concept?: boolean }
 /** Mais específico primeiro: arte só daquele tema ou nível, depois a geral. Sem arte = provisório do app. */
 export const arteMoldura = (tema: TemaId, nivel: number, unico: boolean): Arte | undefined => {
   const n = unico ? "unica" : String(nivel);
