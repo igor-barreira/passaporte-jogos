@@ -35,14 +35,14 @@ export function PlayerForm({ id }: { id?: string }) {
         {isMe && (
           <div className="w-full">
             <div id="cor-label" className="text-sm font-semibold mb-2">Escolha a sua cor</div>
-            <div role="group" aria-labelledby="cor-label" className="grid grid-cols-[repeat(5,2.75rem)] justify-between gap-y-3">
+            <div role="group" aria-labelledby="cor-label" className="grid grid-cols-10 gap-1.5 sm:gap-2">
               {COLOR_IDS.map((c) => {
                 const on = p.color === c, t = THEMES[c];
                 return (
                   <button key={c} type="button" aria-label={t.label} title={t.label} aria-pressed={on} onClick={() => setP({ ...p, color: on ? null : c })}
-                    className={cls("aspect-square rounded-lg border-2 border-ink/90 flex items-center justify-center transition-transform active:scale-90", on && "ring-2 ring-ink ring-offset-2 ring-offset-paper")}
+                    className={cls("h-14 rounded-lg border-2 border-ink/90 flex items-center justify-center transition-transform active:scale-90", on && "ring-2 ring-ink ring-offset-2 ring-offset-paper")}
                     style={{ background: t.fill, color: t.light ? "#2a1a04" : "#fff" }}>
-                    {on && <Check size={20} strokeWidth={3} />}
+                    {on && <Check size={17} strokeWidth={3.2} />}
                   </button>
                 );
               })}
