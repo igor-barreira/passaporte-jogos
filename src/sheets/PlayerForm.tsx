@@ -35,7 +35,7 @@ export function PlayerForm({ id }: { id?: string }) {
         {isMe && (
           <div className="w-full">
             <div id="cor-label" className="text-sm font-semibold mb-2">Escolha a sua cor</div>
-            <div role="group" aria-labelledby="cor-label" className="grid grid-cols-8 gap-1.5 sm:gap-2.5">
+            <div role="group" aria-labelledby="cor-label" className="grid grid-cols-[repeat(5,2.75rem)] justify-between gap-y-3">
               {COLOR_IDS.map((c) => {
                 const on = p.color === c, t = THEMES[c];
                 return (

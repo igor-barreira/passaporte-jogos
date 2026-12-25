@@ -146,7 +146,7 @@ export function MatchWizard({ gameId: presetGame, replayId }: { gameId?: string;
       {step === "jogo" && !replay && (
         <div className="mb-4"><Segmented value={batch ? "v" : "u"} options={[["u", "Uma partida"], ["v", "Várias partidas"]]} onChange={(v) => setBatch(v === "v")} /></div>
       )}
-      <div className="flex gap-1.5 mb-3">{steps.map((st, i) => <span key={st} className={cls("h-1 flex-1 rounded-full", i <= idx ? "bg-navy" : "bg-line")} />)}</div>
+      <div className="flex gap-1.5 mb-3">{steps.map((st, i) => <span key={st} className={cls("h-1 flex-1 rounded-full", i <= idx ? "bg-mark" : "bg-line")} />)}</div>
       <div className="flex items-center gap-3 mb-4">
         {game && step !== "jogo" && <GameCover game={game} size="xs" className="w-11 h-11 rounded-xl shrink-0" />}
         <div className="min-w-0">

@@ -10,7 +10,7 @@ import { cls, plural } from "../lib/util";
 /* Gráficos de uma série só: tom único (azul do passaporte), barras finas com ponta
    arredondada, valor escrito ao lado e detalhe ao tocar. Mapa de calor = 1 matiz claro→escuro. */
 
-const HEAT = ["#EFE5D8", "var(--heat-1, #C9D4E2)", "var(--heat-2, #93A9C6)", "var(--heat-3, #5E7FA6)", "var(--color-navy)", "var(--color-navy-ink)"];
+const HEAT = ["#EFE5D8", "var(--heat-1, #C9D4E2)", "var(--heat-2, #93A9C6)", "var(--heat-3, #5E7FA6)", "var(--color-mark)", "var(--color-navy-ink)"];
 
 export function StatsScreen() {
   const s = useStore((x) => x.s);
@@ -113,7 +113,7 @@ function Columns({ values, labels, unit, small }: { values: number[]; labels: st
           <button key={i} onClick={() => setSel(sel === i ? null : i)} onMouseEnter={() => setSel(i)} onMouseLeave={() => setSel(null)}
             className="flex-1 h-full flex flex-col justify-end items-center group" aria-label={`${labels[i]}: ${v} ${unit}${v === 1 ? "" : "s"}`}>
             <span className={cls("text-[11px] num mb-1 transition-opacity", sel === i || (v === max && v > 0) ? "opacity-100 text-ink font-semibold" : "opacity-0")}>{v}</span>
-            <span className={cls("w-full max-w-7 rounded-t-[4px] transition-colors", sel === i ? "bg-navy-deep" : "bg-navy")} style={{ height: v ? `${(v / max) * (h - 22)}px` : 2, opacity: v ? 1 : 0.25 }} />
+            <span className={cls("w-full max-w-7 rounded-t-[4px] transition-colors", sel === i ? "bg-navy-ink" : "bg-mark")} style={{ height: v ? `${(v / max) * (h - 22)}px` : 2, opacity: v ? 1 : 0.25 }} />
           </button>
         ))}
       </div>

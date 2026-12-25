@@ -288,6 +288,6 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 }
 
 export function Bar({ value, max = 100, tone = "navy" }: { value: number; max?: number; tone?: "navy" | "stamp" | "gold" | "leaf" }) {
-  const c = { navy: "bg-navy", stamp: "bg-stamp", gold: "bg-gold", leaf: "bg-leaf" }[tone];
+  const c = { navy: "bg-mark", stamp: "bg-stamp", gold: "bg-gold", leaf: "bg-leaf" }[tone];
   return <div className="h-2 rounded-full bg-paper-2 overflow-hidden"><div className={cls("h-full rounded-full", c)} style={{ width: `${Math.max(0, Math.min(100, (value / (max || 1)) * 100))}%`, transition: "width .5s var(--ease-out)" }} /></div>;
 }
