@@ -9,6 +9,8 @@ import { exportBackup, readBackup, prepareRestore } from "../lib/backup";
 import { loadBackup, storageEstimate } from "../lib/db";
 import { emptyState } from "../lib/migrate";
 import type { State } from "../lib/types";
+import { appVersion, checkForUpdate, hardUpdate } from "../lib/pwa";
+import { ArrowDownToLine } from "lucide-react";
 
 export function SettingsScreen() {
   const s = useStore((x) => x.s);
@@ -59,6 +61,7 @@ export function SettingsScreen() {
 
       <SectionTitle>Aparelho</SectionTitle>
       <div className="card divide-y divide-line">
+        <UpdateRow />
         <Row icon={<HardDrive size={20} />} title="Espaço usado" text={usage ? `${(usage.used / 1048576).toFixed(1)} MB de ${(usage.quota / 1073741824).toFixed(1)} GB disponíveis. As fotos ficam reduzidas para ocupar pouco.${persisted === false && !syncOn ? " Atenção: o navegador pode apagar dados de sites pouco usados. Instale o app, ligue a sincronização ou exporte backups." : ""}` : "—"} />
         <Row icon={<RefreshCw size={20} />} title="Começar do zero" text={syncOn ? "Apaga tudo deste aparelho E dos outros aparelhos sincronizados. Exporte um backup antes." : "Apaga tudo deste aparelho. Exporte um backup antes."}>
           <ConfirmButton label="Apagar tudo" confirmLabel="Sim, apagar tudo" onConfirm={() => {
@@ -70,6 +73,22 @@ export function SettingsScreen() {
       </div>
       <p className="text-xs text-muted text-center mt-8">Passaporte de Jogos</p>
     </div>
+  );
+}
+
+function UpdateRow() {
+  const [st, setSt] = useState<"" | "procurando" | "atual" | "atualizando" | "offline">("");
+  const text = st === "procurando" ? "Procurando versão nova…" : st === "atual" ? "Você já está na versão mais nova." : st === "atualizando" ? "Versão nova encontrada, abrindo…" : st === "offline" ? "Sem internet agora. Tente de novo depois." : `O app se atualiza sozinho. Se as capas ou telas estiverem diferentes do computador, toque aqui. Versão ${appVersion()}.`;
+  return (
+    <Row icon={<ArrowDownToLine size={20} />} title="Atualizar o app" text={text}>
+      <button className="btn btn-outline" disabled={st === "procurando" || st === "atualizando"} onClick={async () => {
+        setSt("procurando");
+        const r = await checkForUpdate(true);
+        setSt(r);
+        if (r === "atual") setTimeout(() => setSt(""), 4000);
+      }}>Atualizar agora</button>
+      {st === "atual" && <button className="btn btn-ghost text-sm" onClick={() => void hardUpdate()}>Recarregar do zero</button>}
+    </Row>
   );
 }
 
