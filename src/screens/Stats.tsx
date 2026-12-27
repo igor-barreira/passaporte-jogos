@@ -40,7 +40,7 @@ export function StatsScreen() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <StatTile label="partidas" value={o.total} sub={`${o.playDays} dia${o.playDays === 1 ? "" : "s"} de jogo`} />
         <StatTile label="vitórias" value={`${o.winRate}%`} sub={`${o.wins} de ${o.total}`} />
-        <StatTile label="tempo jogado" value={<span className="text-[30px]">{fmtMinutes(o.minutes)}</span>} sub="pela duração média de cada jogo" />
+        <StatTile label="tempo jogado" value={<span className="text-[0.8em]">{fmtMinutes(o.minutes)}</span>} sub="pela duração média de cada jogo" />
         <StatTile label="jogos diferentes" value={o.distinctGames} sub={`com ${o.opponents} pessoa${o.opponents === 1 ? "" : "s"}`} />
         <StatTile label="jogos frequentes" value={frequentGames(matches)} sub="jogados 5 vezes ou mais" />
         <StatTile label={streak.current === 1 ? "semana seguida" : "semanas seguidas"} value={streak.current} sub={`recorde: ${plural(streak.best, "semana", "semanas")}`} />

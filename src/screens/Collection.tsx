@@ -89,7 +89,7 @@ function Games() {
         <>
           <div className="flex items-end justify-between gap-3 mt-8 mb-3">
             <div className="eyebrow">Outros jogos · ainda não tenho</div>
-            <button className="text-sm text-muted underline shrink-0" onClick={() => open({ kind: "gameForm" })}>Não achou? Cadastrar</button>
+            <button className="text-sm text-muted underline shrink-0 py-2.5 -my-2.5" onClick={() => open({ kind: "gameForm" })}>Não achou? Cadastrar</button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-5">
             {others.map((p) => <CatalogCard key={p.name} preset={p} onClick={() => setPick(p)} />)}

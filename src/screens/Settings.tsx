@@ -185,7 +185,7 @@ function Categories() {
         <div className="flex flex-wrap gap-2 mb-3">
           {cats.map((c) => (
             <span key={c} className="chip !pr-1">{c}
-              <button className="w-7 h-7 rounded-full flex items-center justify-center text-muted hover:bg-paper-2" aria-label={`Remover ${c}`} onClick={() => actions.setCategories(cats.filter((x) => x !== c), { from: c, to: null })}><X size={14} /></button>
+              <button className="w-9 h-9 -my-1 -mr-1 rounded-full flex items-center justify-center text-muted hover:bg-paper-2" aria-label={`Remover ${c}`} onClick={() => actions.setCategories(cats.filter((x) => x !== c), { from: c, to: null })}><X size={14} /></button>
             </span>
           ))}
         </div>

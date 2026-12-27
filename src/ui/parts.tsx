@@ -16,7 +16,7 @@ export function PageHeader({ eyebrow, title, actions, back, detail }: { eyebrow?
     <header className="pt-[max(1.25rem,env(safe-area-inset-top))] md:pt-8 pb-4 flex items-end gap-3">
       {back && <button onClick={back} className="btn btn-ghost !px-2 -ml-2 self-center md:hidden" aria-label="Voltar"><ChevronLeft size={26} /></button>}
       <div className="flex-1 min-w-0">
-        {back && detail && <button onClick={back} className="hidden md:inline-flex items-center gap-1 -ml-1 mb-2 text-sm font-semibold text-muted hover:text-ink"><ChevronLeft size={16} /> Voltar</button>}
+        {back && detail && <button onClick={back} className="hidden md:inline-flex items-center gap-1 -ml-1 mb-0.5 -mt-2 py-2.5 pr-3 text-sm font-semibold text-muted hover:text-ink"><ChevronLeft size={16} /> Voltar</button>}
         {/* linha do rótulo sempre presente: o título fica na mesma altura em todas as telas */}
         <div className="eyebrow mb-1 min-h-[1lh]" aria-hidden={!eyebrow || undefined}>{eyebrow || "\u00a0"}</div>
         <h1 className="display text-[40px] md:text-5xl text-navy-ink min-w-0 break-words">{title}</h1>
@@ -94,9 +94,11 @@ export function GameCard({ game, count, wins, dim }: { game: Game; count: number
 export function StatTile({ label, value, sub, onClick }: { label: string; value: ReactNode; sub?: ReactNode; onClick?: () => void }) {
   const C = onClick ? "button" : "div";
   return (
-    <C onClick={onClick} className={cls("card p-4 text-left", onClick && "active:scale-[0.98] transition-transform")}>
-      <div className="display text-[38px] text-navy-ink num">{value}</div>
-      <div className="eyebrow mt-0.5">{label}</div>
+    <C onClick={onClick} className={cls("card p-3 sm:p-4 text-left min-w-0 [container-type:inline-size]", onClick && "active:scale-[0.98] transition-transform")}>
+      {/* tamanho pelo espaço da caixinha: em 3 colunas no celular estreito o número e o rótulo não estouram;
+          números curtos ("1", "12") podem ficar maiores que os longos ("100%") */}
+      <div className="display text-navy-ink num" style={{ fontSize: `min(38px, ${typeof value === "string" || typeof value === "number" ? (String(value).length <= 2 ? 55 : String(value).length === 3 ? 42 : 34) : 34}cqw)` }}>{value}</div>
+      <div className="eyebrow mt-0.5 [overflow-wrap:anywhere]" style={{ fontSize: "min(9px, 11cqw)" }}>{label}</div>
       {sub && <div className="text-xs text-muted mt-1">{sub}</div>}
     </C>
   );

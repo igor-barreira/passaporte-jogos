@@ -194,7 +194,7 @@ export function Stepper({ value, onChange, min = 0, max = 999 }: { value: number
   return (
     <div className="inline-flex items-center rounded-xl border border-line bg-white">
       <button type="button" className="btn btn-ghost !min-h-10 !px-3" onClick={() => onChange(Math.max(min, value - 1))} aria-label="Menos"><Minus size={16} /></button>
-      <span className="w-9 text-center font-semibold num">{value === 0 && min > 0 ? "–" : value}</span>
+      <span className={cls("w-9 text-center font-semibold num", value === 0 && min > 0 && "text-faint")} title={value === 0 && min > 0 ? "Não informado" : undefined}>{value === 0 && min > 0 ? "?" : value}</span>
       <button type="button" className="btn btn-ghost !min-h-10 !px-3" onClick={() => onChange(Math.min(max, value + 1))} aria-label="Mais"><Plus size={16} /></button>
     </div>
   );

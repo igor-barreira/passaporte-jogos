@@ -37,9 +37,9 @@ export function GameScreen({ id }: { id: string }) {
           <button className="btn btn-ghost !px-2.5" onClick={() => open({ kind: "gameForm", id: game.id })} aria-label="Editar"><Pencil size={20} /></button>
         </>} />
 
-      <div className="grid md:grid-cols-[260px_1fr] gap-5">
+      <div className="grid lg:grid-cols-[260px_1fr] gap-5">
         <div>
-          <GameCover game={game} size="lg" label={false} className="w-full aspect-[16/9] md:aspect-square rounded-2xl pixel-box" />
+          <GameCover game={game} size="lg" label={false} className="w-full aspect-[16/9] lg:aspect-square rounded-2xl pixel-box" />
           <div className="flex flex-wrap gap-2 mt-3">
             {game.minPlayers > 0 && <span className="chip"><Users size={15} /> {game.minPlayers === game.maxPlayers ? game.minPlayers : `${game.minPlayers}–${game.maxPlayers}`}</span>}
             <span className="chip"><Clock size={15} /> ~{fmtMinutes(game.duration)}</span>
@@ -131,9 +131,9 @@ export function GameScreen({ id }: { id: string }) {
 
       {gs.total > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-7">
-          <StatTile label="Primeira vez" value={<span className="text-2xl">{fmtDate(gs.firstPlayed)}</span>} />
-          <StatTile label="Última vez" value={<span className="text-2xl">{fmtDate(gs.lastPlayed)}</span>} />
-          <StatTile label="Tempo jogado" value={<span className="text-2xl">{fmtMinutes(gs.minutes)}</span>} />
+          <StatTile label="Primeira vez" value={<span className="text-[0.66em] font-display tracking-[0.02em]">{fmtDate(gs.firstPlayed)}</span>} />
+          <StatTile label="Última vez" value={<span className="text-[0.66em] font-display tracking-[0.02em]">{fmtDate(gs.lastPlayed)}</span>} />
+          <StatTile label="Tempo jogado" value={<span className="text-[0.66em] font-display tracking-[0.02em]">{fmtMinutes(gs.minutes)}</span>} />
           <StatTile label="Média de pontos" value={gs.avgScore ?? "—"} />
         </div>
       )}

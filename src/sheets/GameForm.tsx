@@ -83,7 +83,7 @@ function NamedList({ label, hint, items, onChange, prefix }: { label: string; hi
     <Field label={label} hint={hint}>
       <div className="flex flex-wrap gap-2 mb-2">
         {items.map((x) => (
-          <span key={x.id} className="chip !pr-1">{x.name}<button type="button" className="w-7 h-7 rounded-full flex items-center justify-center text-muted" onClick={() => onChange(items.filter((y) => y.id !== x.id))} aria-label={`Remover ${x.name}`}><X size={14} /></button></span>
+          <span key={x.id} className="chip !pr-1">{x.name}<button type="button" className="w-9 h-9 -my-1 rounded-full flex items-center justify-center text-muted" onClick={() => onChange(items.filter((y) => y.id !== x.id))} aria-label={`Remover ${x.name}`}><X size={14} /></button></span>
         ))}
       </div>
       <div className="flex gap-2">

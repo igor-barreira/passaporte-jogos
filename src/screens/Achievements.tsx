@@ -29,9 +29,9 @@ export function AchievementsScreen() {
             <SectionTitle action={<span className="text-sm text-muted num">{list.filter((a) => a.unlocked).length} de {list.length}</span>}>{t.nome}</SectionTitle>
             <p className="text-sm text-muted -mt-2 mb-3">{t.frase}</p>
             {t.id === "facanhas" ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {list.map((a) => (
-                  <button key={a.id} onClick={() => setSel(a)} className="card p-3 flex flex-col items-center text-center">
+                  <button key={a.id} onClick={() => setSel(a)} className="card p-3 flex flex-col items-center text-center min-w-0 [overflow-wrap:anywhere]">
                     <Carimbo fam={a.fam} nivel={1} raridade={a.raridade} locked={!a.unlocked} date={a.unlockedOn ? fmtDate(a.unlockedOn) : undefined} size={104} />
                     <span className="font-semibold mt-2">{a.name}</span>
                     <span className="text-xs text-muted mt-0.5">{a.description}</span>
