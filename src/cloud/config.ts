@@ -10,6 +10,10 @@ export const FIREBASE_CONFIG: Record<string, string> | null = {
   appId: "1:524433610665:web:023352a3a9484dcee456b8",
 };
 
+/** Quem vê a página de administração (#/admin) com todos os perfis. Tem que ser o mesmo
+   e-mail que está em firestore.rules (isAdmin), senão a página abre mas o servidor recusa. */
+export const ADMIN_EMAILS: string[] = ["__ADMIN_EMAIL__"];
+
 /** Testes locais: ?emu=1 na URL usa o simulador do Firebase (localhost). */
 export const USE_EMULATOR = typeof location !== "undefined" && (new URLSearchParams(location.search).has("emu") || localStorage.getItem("pj-emu") === "1");
 

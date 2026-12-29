@@ -133,3 +133,8 @@ A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própri
 - **Concepts:** `Carimbos\3 Concepts` tem um esboço SVG + PNG de cada arte. O app usa o concept até existir arte final em `1 Molduras`/`2 Desenhos` (marcado `concept: true` em `carimbosArte.ts`). Ideias e referências em `src/lib/carimbosConcepts.ts`.
 - **Ateliê** (`#/atelie`, sem botão no app): todos os carimbos montados, o que falta e teste de um PNG nas molduras, sem publicar. Cada ficha traz o que é, como ganhar (níveis) e a ideia do concept; textos em `SIGNIFICADO`, em `carimbosConcepts.ts` (conquista nova = acrescentar lá também).
 - As conquistas são calculadas das partidas, não salvas: mudar metas não exige migração. "Colecionador" não conta jogos vendidos nem só jogados.
+
+## @ obrigatório e página Contas (28/12/2026)
+- Conta sem @ cai no `UsuarioGate` (Conta.tsx): tela cheia, só sai criando o @ ou saindo da conta. O campo avisa na hora se o @ está livre (`usuarioLivre` em social.ts). Trocar pode, ficar sem não (regras já impediam apagar perfil/nome).
+- Admin: `#/admin` (Admin.tsx) lista todas as contas (perfis + usuarios), inclusive as sem @, com e-mail e código. Quem é admin: `ADMIN_EMAILS` em cloud/config.ts **e** `isAdmin()` em firestore.rules (mesmo e-mail; a regra exige e-mail verificado, o Google já vem verificado). Link aparece no Perfil e na barra lateral só para o admin.
+- Testado no emulador (scratchpad nick.py): 24 checagens ok. Depois de mexer nas regras, publicar no console do Firebase.

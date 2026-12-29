@@ -8,12 +8,18 @@ service cloud.firestore {
     function isMember(gid) {
       return signedIn() && me() in get(/databases/$(db)/documents/grupos/$(gid)).data.membros;
     }
+    // conta de administração (página Contas): só lê, nunca escreve no espaço dos outros
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email in ['__ADMIN_EMAIL__'];
+    }
     function inTurma(tid) {
       return signedIn() && me() in get(/databases/$(db)/documents/turmas/$(tid)).data.membros;
     }
 
     match /usuarios/{uid} {
       allow read, write: if signedIn() && me() == uid;
+      allow get, list: if isAdmin();
       match /{doc=**} {
         allow read, write: if signedIn() && me() == uid;
       }
@@ -36,7 +42,8 @@ service cloud.firestore {
     // @usuário: um dono por nome
     match /nomes/{nome} {
       allow get: if signedIn();
-      allow list, update: if false;
+      allow list: if isAdmin();
+      allow update: if false;
       allow create: if signedIn()
         && nome.matches('^[a-z0-9][a-z0-9_.]{2,19}$')
         && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == me()
@@ -48,7 +55,8 @@ service cloud.firestore {
     // cartão público: só abre quem já tem o @ ou joga junto (não dá para listar)
     match /perfis/{uid} {
       allow get: if signedIn();
-      allow list, delete: if false;
+      allow list: if isAdmin();
+      allow delete: if false;
       allow create, update: if signedIn() && me() == uid
         && request.resource.data.keys().hasOnly(['usuario', 'nome', 'cor', 'foto', 'fotoId', 'marcar'])
         && request.resource.data.marcar in ['todos', 'aprovar', 'ninguem']

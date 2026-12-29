@@ -10,7 +10,7 @@
      usuarios/{uid}/bloqueados/{uid}     quem não pode mais marcar */
 
 import {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, collection, query, where, orderBy, limit,
+  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, collection, query, where, orderBy, limit,
   onSnapshot, runTransaction, type Firestore, type Unsubscribe,
 } from "firebase/firestore";
 import { useCloud, pendingInvite, clearInvite, pendingFriend, clearFriend, type Perfil, type Marcar, type Marcacao, type Turma, type FeedItem } from "./cloud";
@@ -166,6 +166,27 @@ export async function setUsuario(raw: string) {
   await save().catch((e) => { if (code(e) === "app") throw e; return new Promise((r) => setTimeout(r, 700)).then(save); });
 }
 export const setMarcar = (marcar: Marcar) => updateDoc(doc(db, "perfis", my), { marcar });
+
+/** O @ está livre? "seu" = já é desta conta. */
+export async function usuarioLivre(raw: string): Promise<"livre" | "seu" | "ocupado" | "invalido"> {
+  const name = cleanUsuario(raw);
+  if (!validUsuario(name)) return "invalido";
+  const n = await getDoc(doc(db, "nomes", name));
+  return !n.exists() ? "livre" : n.data().uid === my ? "seu" : "ocupado";
+}
+
+/** Administração: todas as contas, com ou sem @ (as regras só deixam o admin listar). */
+export interface ContaAdmin { uid: string; usuario: string | null; nome: string; email: string; cor: string | null; foto: string | null; marcar: string | null }
+export async function adminContas(): Promise<ContaAdmin[]> {
+  const [ps, us] = await Promise.all([getDocs(collection(db, "perfis")), getDocs(collection(db, "usuarios"))]);
+  const map = new Map<string, ContaAdmin>();
+  us.docs.forEach((d) => { const r = d.data(); map.set(d.id, { uid: d.id, usuario: null, nome: String(r.nome ?? ""), email: String(r.email ?? ""), cor: null, foto: null, marcar: null }); });
+  ps.docs.forEach((d) => {
+    const p = toPerfil(d.id, d.data()); const cur = map.get(d.id);
+    map.set(d.id, { uid: d.id, usuario: p.usuario || null, nome: p.nome || cur?.nome || "", email: cur?.email ?? "", cor: p.cor, foto: p.foto, marcar: p.marcar });
+  });
+  return [...map.values()].sort((x, y) => (x.usuario ?? "~").localeCompare(y.usuario ?? "~"));
+}
 
 let cardBusy = false;
 async function syncCard() {

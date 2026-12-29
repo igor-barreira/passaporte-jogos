@@ -1,6 +1,6 @@
-import { useCloud } from "../cloud/cloud";
+import { useCloud, useIsAdmin } from "../cloud/cloud";
 import { plural } from "../lib/util";
-import { BarChart3, Award, Users, Bookmark, Settings, ChevronRight, Pencil, UsersRound, Cloud } from "lucide-react";
+import { BarChart3, Award, Users, Bookmark, Settings, ChevronRight, Pencil, UsersRound, Cloud, ShieldCheck } from "lucide-react";
 import { useStore } from "../store/store";
 import { useDerived } from "../store/derived";
 import { PageHeader } from "../ui/parts";
@@ -10,6 +10,7 @@ import { fmtMinutes } from "../lib/dates";
 
 export function ProfileScreen() {
   const cl = useCloud();
+  const admin = useIsAdmin();
   const cloudSub = cl.phase !== "on" ? "Entre para salvar na nuvem" : cl.perfil ? `@${cl.perfil.usuario} · salvo na nuvem` : "Salvo na nuvem · escolha seu @usuário";
   const s = useStore((x) => x.s);
   const open = useStore((x) => x.open);
@@ -25,6 +26,7 @@ export function ProfileScreen() {
     { href: "#/jogadores", icon: Users, label: "Jogadores", sub: `${d.others.length} amigo${d.others.length === 1 ? "" : "s"}` },
     { href: "#/colecao/quero", icon: Bookmark, label: "Quero jogar", sub: `${s.wishlist.length} na lista` },
     { href: "#/config", icon: Settings, label: "Configurações", sub: "Backup, categorias, instalar" },
+    ...(admin ? [{ href: "#/admin", icon: ShieldCheck, label: "Contas (admin)", sub: "Todas as contas e o @ de cada uma" }] : []),
   ];
   return (
     <div>

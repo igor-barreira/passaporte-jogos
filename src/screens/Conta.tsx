@@ -58,6 +58,7 @@ export function UsuarioCard() {
   const [name, setName] = useState(() => suggest(useStore.getState().s.profile.name || ""));
   const [copied, setCopied] = useState(false);
   const { busy, run } = useAction();
+  const avail = useAvail(perfil && !edit ? "" : name);
   if (status === "indisponivel") return <p className="card p-4 text-sm text-muted">O @usuário e as marcações ainda estão sendo ativados. Seu passaporte já está salvo normalmente.</p>;
   if (status !== "on") return null;
   if (perfil && !edit) return (
@@ -81,10 +82,45 @@ export function UsuarioCard() {
           <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">@</span>
           <input className="input !pl-8" aria-label="Seu usuário" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={20} value={name} onChange={(e) => setName(normalize(e.target.value).replace(/[^a-z0-9_.]/g, ""))} />
         </div>
-        <button className="btn btn-stamp shrink-0" disabled={busy || name.length < 3}>{busy ? "Vendo…" : "Salvar"}</button>
+        <button className="btn btn-stamp shrink-0" disabled={busy || name.length < 3 || avail === "ocupado"}>{busy ? "Vendo…" : "Salvar"}</button>
       </div>
+      <p className={cls("text-sm mt-2 min-h-5", avail === "ocupado" ? "text-stamp" : avail === "livre" || avail === "seu" ? "text-leaf" : "text-muted")} aria-live="polite">
+        {name.length < 3 ? "De 3 a 20 letras, números, ponto ou _." : avail === "ocupado" ? `@${name} já é de outra pessoa. Tente outro.` : avail === "livre" ? `@${name} está livre.` : avail === "seu" ? "Esse já é o seu." : avail === "invalido" ? "Comece com letra ou número; use só letras, números, ponto ou _." : "Conferindo…"}
+      </p>
       {perfil && <button type="button" className="btn btn-ghost mt-1 text-muted" onClick={() => setEdit(false)}>Cancelar</button>}
+      {perfil && <p className="text-xs text-muted mt-1">Você pode trocar o @ quando quiser, mas não dá para ficar sem.</p>}
     </form>
+  );
+}
+
+/** Confere se o @ está livre enquanto a pessoa digita. */
+function useAvail(name: string) {
+  const [st, setSt] = useState<"" | "livre" | "seu" | "ocupado" | "invalido">("");
+  useEffect(() => {
+    setSt("");
+    if (name.length < 3) return;
+    let on = true;
+    const t = setTimeout(() => { social((e) => e.usuarioLivre(name)).then((r) => on && setSt(r)).catch(() => {}); }, 350);
+    return () => { on = false; clearTimeout(t); };
+  }, [name]);
+  return st;
+}
+
+/** Conta sem @ não segue: a tela fica por cima de tudo até a pessoa escolher um (ou sair). */
+export function UsuarioGate() {
+  const need = useCloud((c) => c.phase === "on" && c.social === "on" && !c.perfil);
+  if (!need) return null;
+  return (
+    <div className="fixed inset-0 z-[70] bg-paper overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+      <div className="max-w-md mx-auto px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-10">
+        <img src={`${import.meta.env.BASE_URL}crest.webp`} alt="" className="w-20 h-20 object-contain mx-auto" />
+        <div className="eyebrow text-center mt-4">Último passo da sua conta</div>
+        <h1 id="gate-title" className="display text-[40px] text-navy-ink text-center mt-1">Crie seu @</h1>
+        <p className="text-muted text-center mt-2 mb-5">Ele é único, só seu. É por ele que os amigos te acham e te marcam nas partidas. Seu nome pode ser diferente do @.</p>
+        <UsuarioCard />
+        <div className="text-center mt-6"><ConfirmButton icon={<LogOut size={16} />} label="Sair da conta" confirmLabel="Sair sem criar o @" onConfirm={() => cloud.signOut()} /></div>
+      </div>
+    </div>
   );
 }
 

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { cloudConfig } from "./config";
+import { cloudConfig, ADMIN_EMAILS, USE_EMULATOR } from "./config";
 import type { ColorId } from "../lib/theme";
 
 /* Estado leve da conta e dos amigos (@usuário, marcações, turmas). O Firebase só é
@@ -43,6 +43,9 @@ export const useCloud = create<CloudState>(() => ({
 
 const LS_ACTIVE = "pj-cloud", LS_INVITE = "pj-invite", LS_FRIEND = "pj-amigo";
 export const cloudActive = () => useCloud.getState().phase === "on";
+/** Conta de administração (vê todos os perfis). No simulador, admin@teste.com. */
+export const isAdminEmail = (email: string | null) => !!email && (ADMIN_EMAILS.includes(email.toLowerCase()) || (USE_EMULATOR && email === "admin@teste.com"));
+export const useIsAdmin = () => useCloud((c) => c.phase === "on" && isAdminEmail(c.email));
 
 type Engine = typeof import("./engine");
 let engine: Promise<Engine> | null = null;

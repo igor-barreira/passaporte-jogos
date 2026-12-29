@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { UsersRound, Home, Library, NotebookPen, CircleUser, Plus, Users, BarChart3, Award, Bookmark, Settings, Search, Undo2, CloudOff, Cloud } from "lucide-react";
+import { UsersRound, Home, Library, NotebookPen, CircleUser, Plus, Users, BarChart3, Award, Bookmark, Settings, Search, Undo2, CloudOff, Cloud, ShieldCheck } from "lucide-react";
 import { useStore } from "./store/store";
 import { useRoute, href, type Route } from "./store/router";
 import { useDerived } from "./store/derived";
@@ -17,7 +17,9 @@ import { AchievementsScreen } from "./screens/Achievements";
 import { AtelieScreen } from "./screens/Atelie";
 import { SettingsScreen } from "./screens/Settings";
 import { AmigosScreen, TurmaScreen } from "./screens/Turma";
-import { ContaScreen } from "./screens/Conta";
+import { ContaScreen, UsuarioGate } from "./screens/Conta";
+import { AdminScreen } from "./screens/Admin";
+import { useIsAdmin } from "./cloud/cloud";
 import { MatchWizard } from "./sheets/MatchWizard";
 import { MatchDetail, BatchDetail } from "./sheets/MatchDetail";
 import { MatchEdit } from "./sheets/MatchEdit";
@@ -56,7 +58,7 @@ export default function App() {
   useEffect(() => { document.querySelector("main")?.scrollTo?.(0, 0); window.scrollTo(0, 0); }, [route.name, (route as { id?: string }).id]);
 
   if (!ready) return <Splash />;
-  if (!onboardingDone) return <>{route.name === "turma" ? <AmigosScreen standalone /> : route.name === "conta" ? <ContaScreen standalone /> : <Onboarding />}<ToastHost /></>;
+  if (!onboardingDone) return <>{route.name === "turma" ? <AmigosScreen standalone /> : route.name === "conta" ? <ContaScreen standalone /> : <Onboarding />}<UsuarioGate /><ToastHost /></>;
   return (
     <div className="min-h-dvh md:flex">
       <Sidebar route={route} />
@@ -67,6 +69,7 @@ export default function App() {
       </main>
       <BottomNav route={route} />
       <Overlays />
+      <UsuarioGate />
       <ToastHost />
     </div>
   );
@@ -87,6 +90,7 @@ function Screen({ route }: { route: Route }) {
     case "turma": return route.id ? <TurmaScreen id={route.id} /> : <AmigosScreen />;
     case "conta": return <ContaScreen />;
     case "atelie": return <AtelieScreen />;
+    case "admin": return <AdminScreen />;
   }
 }
 
@@ -103,6 +107,7 @@ function Sidebar({ route }: { route: Route }) {
   const open = useStore((s) => s.open);
   const { level, overall } = useDerived();
   const cur = section(route);
+  const admin = useIsAdmin();
   const item = (x: (typeof PRIMARY)[number]) => {
     const active = cur === keyOf(x.r);
     return (
@@ -121,7 +126,7 @@ function Sidebar({ route }: { route: Route }) {
       <button onClick={() => open({ kind: "search" })} className="flex items-center gap-3 rounded-xl px-3 min-h-10 text-on/70 hover:text-on hover:bg-on/6 mb-2"><Search size={18} strokeWidth={1.8} /> Buscar</button>
       <nav className="flex flex-col gap-0.5">{PRIMARY.map(item)}</nav>
       <div className="pixel text-[9px] uppercase tracking-[0.08em] text-on/70 mt-6 mb-2 px-3">Mais</div>
-      <nav className="flex flex-col gap-0.5">{SECONDARY.map(item)}</nav>
+      <nav className="flex flex-col gap-0.5">{SECONDARY.map(item)}{admin && item({ r: { name: "admin" }, label: "Contas (admin)", icon: ShieldCheck })}</nav>
       <div className="mt-auto pt-4"><div className="rounded-2xl bg-on/6 p-3">
         <div className="pixel text-[9px] uppercase tracking-[0.06em] text-on/75 mb-1">Nível {level.index}</div>
         <div className="display text-xl text-tint">{level.name}</div>
