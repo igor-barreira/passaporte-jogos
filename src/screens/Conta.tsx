@@ -51,11 +51,11 @@ export function useAction() {
 const suggest = (name: string) => normalize(name).replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "").slice(0, 20);
 
 /** O @ da pessoa: é por ele que os amigos a marcam. */
-export function UsuarioCard() {
+export function UsuarioCard({ startEdit, onDone }: { startEdit?: boolean; onDone?: () => void } = {}) {
   const perfil = useCloud((c) => c.perfil);
   const status = useCloud((c) => c.social);
-  const [edit, setEdit] = useState(false);
-  const [name, setName] = useState(() => suggest(useStore.getState().s.profile.name || ""));
+  const [edit, setEdit] = useState(!!startEdit);
+  const [name, setName] = useState(() => (startEdit && useCloud.getState().perfil?.usuario) || suggest(useStore.getState().s.profile.name || ""));
   const [copied, setCopied] = useState(false);
   const { busy, run } = useAction();
   const avail = useAvail(perfil && !edit ? "" : name);
@@ -74,7 +74,7 @@ export function UsuarioCard() {
     </div>
   );
   return (
-    <form className="card p-4" onSubmit={async (e) => { e.preventDefault(); if (await run(() => social((x) => x.setUsuario(name)), "Pronto, esse @ é seu")) setEdit(false); }}>
+    <form className="card p-4" onSubmit={async (e) => { e.preventDefault(); if (await run(() => social((x) => x.setUsuario(name)), "Pronto, esse @ é seu")) { setEdit(false); onDone?.(); } }}>
       <div className="font-semibold">{perfil ? "Trocar o @usuário" : "Escolha seu @usuário"}</div>
       <p className="text-sm text-muted mt-0.5">É único e é por ele que os amigos te marcam. Quem tiver o seu @ vê seu nome e sua foto.</p>
       <div className="flex gap-2 mt-3">
@@ -87,7 +87,7 @@ export function UsuarioCard() {
       <p className={cls("text-sm mt-2 min-h-5", avail === "ocupado" ? "text-stamp" : avail === "livre" || avail === "seu" ? "text-leaf" : "text-muted")} aria-live="polite">
         {name.length < 3 ? "De 3 a 20 letras, números, ponto ou _." : avail === "ocupado" ? `@${name} já é de outra pessoa. Tente outro.` : avail === "livre" ? `@${name} está livre.` : avail === "seu" ? "Esse já é o seu." : avail === "invalido" ? "Comece com letra ou número; use só letras, números, ponto ou _." : "Conferindo…"}
       </p>
-      {perfil && <button type="button" className="btn btn-ghost mt-1 text-muted" onClick={() => setEdit(false)}>Cancelar</button>}
+      {perfil && <button type="button" className="btn btn-ghost mt-1 text-muted" onClick={() => (onDone ? onDone() : setEdit(false))}>Cancelar</button>}
       {perfil && <p className="text-xs text-muted mt-1">Você pode trocar o @ quando quiser, mas não dá para ficar sem.</p>}
     </form>
   );

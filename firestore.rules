@@ -11,7 +11,8 @@ service cloud.firestore {
     // conta de administração (página Contas): só lê, nunca escreve no espaço dos outros
     function isAdmin() {
       return signedIn() && request.auth.token.email_verified == true
-        && request.auth.token.email in ['__ADMIN_EMAIL__'];
+        && hashing.sha256(request.auth.token.email.lower()).toHexString().lower()
+          in ['1f88c2a615f2cfddd2302c7bfc46f45338098a73a8ca37124670a21508c30396'];
     }
     function inTurma(tid) {
       return signedIn() && me() in get(/databases/$(db)/documents/turmas/$(tid)).data.membros;

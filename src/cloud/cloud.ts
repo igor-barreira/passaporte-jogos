@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { cloudConfig, ADMIN_EMAILS, USE_EMULATOR } from "./config";
+import { useEffect, useState } from "react";
+import { cloudConfig, ADMIN_HASHES, USE_EMULATOR } from "./config";
 import type { ColorId } from "../lib/theme";
 
 /* Estado leve da conta e dos amigos (@usuário, marcações, turmas). O Firebase só é
@@ -44,8 +45,22 @@ export const useCloud = create<CloudState>(() => ({
 const LS_ACTIVE = "pj-cloud", LS_INVITE = "pj-invite", LS_FRIEND = "pj-amigo";
 export const cloudActive = () => useCloud.getState().phase === "on";
 /** Conta de administração (vê todos os perfis). No simulador, admin@teste.com. */
-export const isAdminEmail = (email: string | null) => !!email && (ADMIN_EMAILS.includes(email.toLowerCase()) || (USE_EMULATOR && email === "admin@teste.com"));
-export const useIsAdmin = () => useCloud((c) => c.phase === "on" && isAdminEmail(c.email));
+const sha256 = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const adminSeen = new Map<string, boolean>();
+export function useIsAdmin() {
+  const email = useCloud((c) => (c.phase === "on" ? c.email : null));
+  // null = ainda conferindo (a página Contas espera em vez de piscar "não é admin")
+  const [ok, setOk] = useState<boolean | null>(() => (email ? adminSeen.get(email) ?? null : false));
+  useEffect(() => {
+    if (!email) { setOk(false); return; }
+    if (adminSeen.has(email)) { setOk(adminSeen.get(email)!); return; }
+    if (USE_EMULATOR && email === "admin@teste.com") { setOk(true); return; }
+    let on = true;
+    sha256(email.toLowerCase()).then((h) => { const v = ADMIN_HASHES.includes(h); adminSeen.set(email, v); if (on) setOk(v); }).catch(() => {});
+    return () => { on = false; };
+  }, [email]);
+  return ok;
+}
 
 type Engine = typeof import("./engine");
 let engine: Promise<Engine> | null = null;

@@ -1,16 +1,20 @@
+import { useState } from "react";
 import { useCloud, useIsAdmin } from "../cloud/cloud";
+import { UsuarioCard } from "./Conta";
 import { plural } from "../lib/util";
-import { BarChart3, Award, Users, Bookmark, Settings, ChevronRight, Pencil, UsersRound, Cloud, ShieldCheck } from "lucide-react";
+import { BarChart3, Award, Users, Bookmark, Settings, ChevronRight, Pencil, UsersRound, Cloud, ShieldCheck, AtSign } from "lucide-react";
 import { useStore } from "../store/store";
 import { useDerived } from "../store/derived";
 import { PageHeader } from "../ui/parts";
-import { Avatar, Bar } from "../ui/ui";
+import { Avatar, Bar, Sheet } from "../ui/ui";
 import { Carimbo } from "../ui/Carimbo";
 import { fmtMinutes } from "../lib/dates";
 
 export function ProfileScreen() {
   const cl = useCloud();
   const admin = useIsAdmin();
+  const [nick, setNick] = useState(false);
+  const usuario = cl.phase === "on" ? cl.perfil?.usuario : undefined;
   const cloudSub = cl.phase !== "on" ? "Entre para salvar na nuvem" : cl.perfil ? `@${cl.perfil.usuario} · salvo na nuvem` : "Salvo na nuvem · escolha seu @usuário";
   const s = useStore((x) => x.s);
   const open = useStore((x) => x.open);
@@ -37,7 +41,10 @@ export function ProfileScreen() {
           <span className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-navy text-on flex items-center justify-center ring-4 ring-card"><Pencil size={14} /></span>
         </button>
         <div className="flex-1 min-w-0">
-          <div className="display text-4xl text-navy-ink truncate">{d.me.name}</div>
+          <div className="flex items-baseline gap-2 min-w-0">
+            <div className="display text-4xl text-navy-ink truncate">{d.me.name}</div>
+            {usuario && <button onClick={() => setNick(true)} className="text-sm font-light text-ink/45 truncate min-w-0 hover:text-ink/70" aria-label={`Seu usuário @${usuario}. Trocar`}>@{usuario}</button>}
+          </div>
           <div className="text-sm text-muted">Nível {d.level.index} · {d.level.name}</div>
           <div className="mt-2"><Bar value={d.level.pct} tone="gold" /></div>
           <div className="text-xs text-muted mt-1 num">{plural(d.overall.total, "partida", "partidas")} · {plural(d.overall.distinctGames, "jogo", "jogos")} · {fmtMinutes(d.overall.minutes)}</div>
@@ -56,6 +63,13 @@ export function ProfileScreen() {
       )}
 
       <div className="card divide-y divide-line mt-5">
+        {usuario && (
+          <button onClick={() => setNick(true)} className="w-full text-left flex items-center gap-4 px-4 py-3.5 hover:bg-paper-2/50">
+            <span className="w-10 h-10 rounded-xl bg-paper-2 text-accent flex items-center justify-center shrink-0"><AtSign size={20} strokeWidth={1.8} /></span>
+            <div className="flex-1 min-w-0"><div className="font-semibold">Meu @usuário</div><div className="text-sm text-muted truncate">@{usuario} · trocar</div></div>
+            <ChevronRight size={20} className="text-faint" />
+          </button>
+        )}
         {links.map((l) => (
           <a key={l.href} href={l.href} className="flex items-center gap-4 px-4 py-3.5 hover:bg-paper-2/50">
             <span className="w-10 h-10 rounded-xl bg-paper-2 text-accent flex items-center justify-center shrink-0"><l.icon size={20} strokeWidth={1.8} /></span>
@@ -64,6 +78,7 @@ export function ProfileScreen() {
           </a>
         ))}
       </div>
+      {nick && <Sheet title="Meu @usuário" onClose={() => setNick(false)}><UsuarioCard startEdit onDone={() => setNick(false)} /></Sheet>}
     </div>
   );
 }

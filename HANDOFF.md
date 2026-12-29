@@ -136,5 +136,6 @@ A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própri
 
 ## @ obrigatório e página Contas (28/12/2026)
 - Conta sem @ cai no `UsuarioGate` (Conta.tsx): tela cheia, só sai criando o @ ou saindo da conta. O campo avisa na hora se o @ está livre (`usuarioLivre` em social.ts). Trocar pode, ficar sem não (regras já impediam apagar perfil/nome).
-- Admin: `#/admin` (Admin.tsx) lista todas as contas (perfis + usuarios), inclusive as sem @, com e-mail e código. Quem é admin: `ADMIN_EMAILS` em cloud/config.ts **e** `isAdmin()` em firestore.rules (mesmo e-mail; a regra exige e-mail verificado, o Google já vem verificado). Link aparece no Perfil e na barra lateral só para o admin.
+- Admin: `#/admin` (Admin.tsx) lista todas as contas (perfis + usuarios), inclusive as sem @, com e-mail e código. Quem é admin: `ADMIN_HASHES` em cloud/config.ts **e** `isAdmin()` em firestore.rules, os dois com o SHA-256 do e-mail em minúsculas (o e-mail não fica no repositório público). A regra exige e-mail verificado; o Google já vem verificado. Link aparece no Perfil e na barra lateral só para o admin.
 - Testado no emulador (scratchpad nick.py): 24 checagens ok. Depois de mexer nas regras, publicar no console do Firebase.
+- O @ aparece pequeno ao lado do nome no Início e no Perfil; trocar o @ fica no Perfil (linha "Meu @usuário" ou tocando no @), numa folha com o `UsuarioCard startEdit`.

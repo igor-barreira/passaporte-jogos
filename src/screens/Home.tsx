@@ -4,6 +4,7 @@ import { RotateCcw, Swords, Hourglass, ChevronRight, Plus } from "lucide-react";
 import { useStore } from "../store/store";
 import { useDerived } from "../store/derived";
 import { ContaAviso } from "./Conta";
+import { useCloud } from "../cloud/cloud";
 import { PageHeader, MatchRow } from "../ui/parts";
 import { Avatar, AvatarStack, GameCover, SectionTitle, EmptyState } from "../ui/ui";
 import type { Match } from "../lib/types";
@@ -14,6 +15,7 @@ export function HomeScreen() {
   const s = useStore((x) => x.s);
   const open = useStore((x) => x.open);
   const d = useDerived();
+  const usuario = useCloud((c) => (c.phase === "on" ? c.perfil?.usuario : undefined));
   const now = new Date();
   const greeting = now.getHours() < 12 ? "Bom dia" : now.getHours() < 18 ? "Boa tarde" : "Boa noite";
   // contas pesadas só refazem quando os dados mudam
@@ -59,7 +61,10 @@ export function HomeScreen() {
           <Avatar player={d.me} size={64} halo />
           <div className="min-w-0">
             <div className="text-[11px] uppercase tracking-[0.18em] text-tint/85">Titular · nível {d.level.index}</div>
-            <div className="display text-[34px] leading-none truncate">{d.me.name}</div>
+            <div className="flex items-baseline gap-2 min-w-0">
+              <div className="display text-[34px] leading-none truncate">{d.me.name}</div>
+              {usuario && <span className="text-sm font-light opacity-55 truncate min-w-0">@{usuario}</span>}
+            </div>
             <div className="text-sm text-tint/80 mt-0.5">{d.level.name}</div>
           </div>
         </div>

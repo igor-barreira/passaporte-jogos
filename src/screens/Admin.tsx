@@ -27,6 +27,7 @@ function AdminList() {
   const [open, setOpen] = useState<string | null>(null);
   const load = () => { setErr(""); social((e) => e.adminContas()).then(setList).catch((e: Error) => setErr(e.message)); };
   useEffect(() => { if (admin) load(); }, [admin]);
+  if (admin === null) return null;
   if (!admin) return <p className="text-muted py-10 text-center">Esta página é só da conta de administração.</p>;
   if (err) return (
     <div className="card p-5 text-center">
