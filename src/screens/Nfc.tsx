@@ -3,7 +3,9 @@ import { Copy, Check, Nfc, Play, Search, Smartphone, X } from "lucide-react";
 import { useStore } from "../store/store";
 import { PageHeader } from "../ui/parts";
 import { GameCover, SectionTitle } from "../ui/ui";
-import { nfcLink, canWriteNfc, writeNfc } from "../lib/nfc";
+import { nfcLink, canWriteNfc, writeNfc, useHandoff, registrarAqui, fecharPassagem, nomeDaTag } from "../lib/nfc";
+import { useRoute, go } from "../store/router";
+import { Loader2 } from "lucide-react";
 import { normalize, cls } from "../lib/util";
 
 /** Configurar as tags NFC (#/nfc): o link de cada jogo, para gravar numa tag colada na caixa. */
@@ -39,13 +41,13 @@ export function NfcScreen() {
           <p>Neste celular dá para gravar direto daqui: toque em <b className="text-ink">Gravar</b> no jogo e encoste a tag atrás do celular.</p>
         ) : (
           <>
-            <p className="font-semibold text-ink flex items-center gap-1.5"><Smartphone size={16} /> No iPhone, com o app NFC Tool (Tag Reader & Writer):</p>
+            <p className="font-semibold text-ink flex items-center gap-1.5"><Smartphone size={16} /> No iPhone, com o app grátis NFC Tools:</p>
             <ol className="list-decimal pl-5 space-y-1">
               <li>Aqui, toque em <b className="text-ink">Copiar</b> no jogo.</li>
-              <li>No app: <b className="text-ink">Write NFC</b> → <b className="text-ink">Add New</b> → <b className="text-ink">Web Link</b>, cole o link e salve.</li>
-              <li>Toque para gravar e encoste a parte de cima do iPhone na tag.</li>
+              <li>No NFC Tools: <b className="text-ink">Escrever</b> → <b className="text-ink">Adicionar um registro</b> → <b className="text-ink">URL / URI</b>, cole o link e toque em OK.</li>
+              <li>Toque em <b className="text-ink">Escrever</b> e encoste a parte de cima do iPhone na tag.</li>
             </ol>
-            <p>No iPhone o link abre no Safari, não no ícone da tela de início. Entre na sua conta no Safari uma vez para os jogos aparecerem lá também.</p>
+            <p>No iPhone a tag abre o Safari, que passa o jogo para o app da tela de início: é só tocar no ícone do Passaporte depois. Entre na sua conta no Safari uma vez.</p>
           </>
         )}
       </div>
@@ -81,6 +83,46 @@ export function NfcScreen() {
           );
         })}
         {!shown.length && <p className="px-4 py-6 text-sm text-muted text-center">{list.length ? "Nenhum jogo com esse nome." : "Cadastre seus jogos na Coleção primeiro."}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** iPhone: a tag abriu no Safari. Passa o jogo para o app da tela de início e pede para abrir lá. */
+export function NfcHandoff() {
+  const { k, st } = useHandoff();
+  const route = useRoute();
+  if (!k || route.name === "conta") return null;
+  const nome = nomeDaTag(k);
+  const crest = `${import.meta.env.BASE_URL}crest.webp`;
+  return (
+    <div className="fixed inset-0 z-[80] bg-paper overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="nfc-h">
+      <button className="absolute top-[max(12px,env(safe-area-inset-top))] right-3 btn btn-ghost !px-2.5" aria-label="Fechar" onClick={fecharPassagem}><X size={22} /></button>
+      <div className="min-h-full flex flex-col items-center justify-center text-center px-6 py-14 max-w-sm mx-auto">
+        <div className="relative mb-6">
+          <GameCover game={{ name: nome, cover: useStore.getState().s.games.find((g) => g.name === nome)?.cover }} size="lg" label={false} className="w-36 h-36 rounded-2xl shadow-lg" />
+          <img src={crest} alt="" className="absolute -bottom-4 -right-5 w-16 h-16 object-contain drop-shadow" />
+        </div>
+        <div className="eyebrow">Tag lida · {nome}</div>
+        {st === "enviando" && <>
+          <h1 id="nfc-h" className="display text-4xl text-navy-ink mt-1">Passando para o app…</h1>
+          <Loader2 className="animate-spin text-accent mt-5" size={28} />
+        </>}
+        {st === "pronto" && <>
+          <h1 id="nfc-h" className="display text-4xl text-navy-ink mt-1">Abra o Passaporte</h1>
+          <p className="text-muted mt-2">{nome} já está esperando. Toque no ícone do <b className="text-ink">Passaporte de Jogos</b> na sua tela de início e a partida abre com o jogo escolhido.</p>
+          <p className="text-xs text-faint mt-3">Vale pelos próximos 3 minutos.</p>
+        </>}
+        {st === "conta" && <>
+          <h1 id="nfc-h" className="display text-4xl text-navy-ink mt-1">Entre na sua conta</h1>
+          <p className="text-muted mt-2">Para a tag levar o jogo até o app da tela de início, entre aqui no Safari com a mesma conta. É só uma vez.</p>
+          <button className="btn btn-stamp w-full mt-5" onClick={() => go({ name: "conta" })}>Entrar na conta</button>
+        </>}
+        {st === "erro" && <>
+          <h1 id="nfc-h" className="display text-4xl text-navy-ink mt-1">Não deu para passar</h1>
+          <p className="text-muted mt-2">Confira a internet e encoste o celular na tag de novo, ou registre aqui mesmo.</p>
+        </>}
+        <button className="btn btn-ghost mt-6 text-muted" onClick={() => registrarAqui(k)}>Registrar aqui no Safari</button>
       </div>
     </div>
   );

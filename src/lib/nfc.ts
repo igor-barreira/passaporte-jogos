@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useStore } from "../store/store";
 import { useHash } from "../store/router";
-import { useCloud } from "../cloud/cloud";
+import { create } from "zustand";
+import { useCloud, social } from "../cloud/cloud";
 import { GAME_CATALOG } from "./presets";
 import { normalize } from "./util";
 import { addFromCatalog } from "../ui/catalog";
@@ -34,6 +35,25 @@ function pending(): { k: string; t: number } | null {
   return null;
 }
 
+/* iPhone: a tag abre no Safari, nunca no app da tela de início. Então o Safari passa o jogo
+   para o app pela conta (social.nfcEnviar) e mostra "abra o Passaporte"; o app instalado
+   escuta (nfcOuvir) e abre o registro. */
+const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+export const isStandalone = () => matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+const AQUI = "pj-nfc-aqui";
+const handoffMode = () => isIOS() && !isStandalone() && !sessionStorage.getItem(AQUI);
+
+export type HandoffSt = "enviando" | "pronto" | "conta" | "erro";
+export const useHandoff = create<{ k: string | null; st: HandoffSt; n: number }>(() => ({ k: null, st: "enviando", n: 0 }));
+/** Registrar no próprio Safari (botão da tela de passagem). */
+export function registrarAqui(k: string) {
+  sessionStorage.setItem(AQUI, "1");
+  localStorage.setItem(LS, JSON.stringify({ k, t: Date.now() }));
+  useHandoff.setState((s) => ({ k: null, n: s.n + 1 }));
+  void social((e) => e.nfcLimpar()).catch(() => {});
+}
+export function fecharPassagem() { localStorage.removeItem(LS); useHandoff.setState({ k: null }); }
+
 /** Abre o registro de partida quando o app foi aberto por uma tag. */
 export function useNfcLink() {
   const hash = useHash();
@@ -42,12 +62,34 @@ export function useNfcLink() {
   const games = useStore((s) => s.s.games);
   const phase = useCloud((c) => c.phase);
   const savedAt = useCloud((c) => c.savedAt);
+  const soc = useCloud((c) => c.social);
   const [tick, setTick] = useState(0);
+  const again = useHandoff((h) => h.n);
 
   useEffect(() => { takeFromHash(); }, [hash]);
+
+  // app instalado: pega o jogo que o Safari deixou na conta
+  useEffect(() => {
+    if (!isStandalone() || soc !== "on") return;
+    let un: (() => void) | undefined, alive = true;
+    void social((e) => e.nfcOuvir((k) => { localStorage.setItem(LS, JSON.stringify({ k, t: Date.now() })); setTick((n) => n + 1); }))
+      .then((u) => { if (alive) un = u; else u(); }).catch(() => {});
+    return () => { alive = false; un?.(); };
+  }, [soc]);
+
   useEffect(() => {
     const p = pending();
-    if (!p || !ready || !done) return;
+    if (!p) return;
+    if (handoffMode()) {
+      if (phase === "signedOut" || phase === "off" || phase === "error") { useHandoff.setState({ k: p.k, st: "conta" }); return; }
+      useHandoff.setState({ k: p.k, st: "enviando" });
+      if (phase !== "on" || soc === "off" || soc === "loading") return; // espera a conta ligar
+      localStorage.removeItem(LS);
+      social((e) => e.nfcEnviar(p.k)).then(() => useHandoff.setState({ k: p.k, st: "pronto" }), () => useHandoff.setState({ k: p.k, st: "erro" }));
+      return;
+    }
+    if (!ready || !done) return;
+    sessionStorage.removeItem(AQUI);
     const st = useStore.getState();
     const g = games.find((x) => x.id === p.k || gameSlug(x.name) === p.k);
     if (g) { localStorage.removeItem(LS); st.open({ kind: "wizard", gameId: g.id }); return; }
@@ -64,7 +106,12 @@ export function useNfcLink() {
       st.open({ kind: "wizard" });
       st.showToast("O jogo desta tag não está na sua coleção", "warn");
     }
-  }, [hash, ready, done, games, phase, savedAt, tick]);
+  }, [hash, ready, done, games, phase, savedAt, soc, tick, again]);
+}
+
+/** Nome para mostrar a partir do código da tag. */
+export function nomeDaTag(k: string) {
+  return useStore.getState().s.games.find((g) => gameSlug(g.name) === k)?.name ?? GAME_CATALOG.find((p) => gameSlug(p.name) === k)?.name ?? k.replace(/-/g, " ");
 }
 
 /** Gravar direto pelo navegador: só o Chrome do Android tem (o iPhone usa um app de NFC). */

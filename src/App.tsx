@@ -19,7 +19,7 @@ import { SettingsScreen } from "./screens/Settings";
 import { AmigosScreen, TurmaScreen } from "./screens/Turma";
 import { ContaScreen, UsuarioGate } from "./screens/Conta";
 import { AdminScreen } from "./screens/Admin";
-import { NfcScreen } from "./screens/Nfc";
+import { NfcScreen, NfcHandoff } from "./screens/Nfc";
 import { useNfcLink } from "./lib/nfc";
 import { useIsAdmin } from "./cloud/cloud";
 import { MatchWizard } from "./sheets/MatchWizard";
@@ -62,7 +62,7 @@ export default function App() {
   useEffect(() => { document.querySelector("main")?.scrollTo?.(0, 0); window.scrollTo(0, 0); }, [route.name, (route as { id?: string }).id]);
 
   if (!ready) return <Splash />;
-  if (!onboardingDone) return <>{route.name === "turma" ? <AmigosScreen standalone /> : route.name === "conta" ? <ContaScreen standalone /> : <Onboarding />}<UsuarioGate /><ToastHost /></>;
+  if (!onboardingDone) return <>{route.name === "turma" ? <AmigosScreen standalone /> : route.name === "conta" ? <ContaScreen standalone /> : <Onboarding />}<UsuarioGate /><NfcHandoff /><ToastHost /></>;
   return (
     <div className="min-h-dvh md:flex">
       <Sidebar route={route} />
@@ -74,6 +74,7 @@ export default function App() {
       <BottomNav route={route} />
       <Overlays />
       <UsuarioGate />
+      <NfcHandoff />
       <ToastHost />
     </div>
   );

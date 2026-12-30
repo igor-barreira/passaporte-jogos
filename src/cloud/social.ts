@@ -496,3 +496,24 @@ export async function tryPending() {
     if (inv) { clearInvite(); const id = await joinTurma(inv); showToast("Você entrou na turma"); location.hash = `#/turma/${id}`; }
   } catch (e) { showToast((e as Error).message, "warn"); } finally { pendingBusy = false; }
 }
+
+/* ------------------- tag NFC: do Safari para o app da tela de início ------------------- */
+/* No iPhone a tag sempre abre no Safari. O Safari (na mesma conta) deixa o jogo aqui e o app
+   instalado, ao abrir, pega e abre o registro de partida. Vale por 3 minutos. */
+const NFC_TTL = 3 * 60 * 1000;
+const nfcRef = () => doc(db, "usuarios", my, "privado", "nfc");
+export async function nfcEnviar(k: string) {
+  if (!on) throw new Error("Entre na sua conta primeiro.");
+  await setDoc(nfcRef(), { k, t: Date.now() });
+}
+export async function nfcLimpar() { if (on) await deleteDoc(nfcRef()).catch(() => {}); }
+export async function nfcOuvir(cb: (k: string) => void): Promise<Unsubscribe> {
+  if (!on) return () => {};
+  const ref = nfcRef();
+  return onSnapshot(ref, (d) => {
+    const v = d.data() as { k?: string; t?: number } | undefined;
+    if (!v?.k || d.metadata.hasPendingWrites) return;
+    deleteDoc(ref).catch(() => {});
+    if (Date.now() - (v.t ?? 0) < NFC_TTL) cb(v.k);
+  }, () => {});
+}
