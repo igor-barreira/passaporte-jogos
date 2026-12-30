@@ -19,6 +19,8 @@ import { SettingsScreen } from "./screens/Settings";
 import { AmigosScreen, TurmaScreen } from "./screens/Turma";
 import { ContaScreen, UsuarioGate } from "./screens/Conta";
 import { AdminScreen } from "./screens/Admin";
+import { NfcScreen } from "./screens/Nfc";
+import { useNfcLink } from "./lib/nfc";
 import { useIsAdmin } from "./cloud/cloud";
 import { MatchWizard } from "./sheets/MatchWizard";
 import { MatchDetail, BatchDetail } from "./sheets/MatchDetail";
@@ -47,6 +49,7 @@ const SECONDARY: { r: Route; label: string; icon: typeof Home }[] = [
 function section(r: Route): string {
   if (r.name === "jogo" || r.name === "colecao") return r.name === "colecao" && r.tab === "quero" ? "quero" : "colecao";
   if (r.name === "jogador") return "jogadores";
+  if (r.name === "nfc") return "config";
   return r.name;
 }
 const keyOf = (r: Route) => (r.name === "colecao" && r.tab === "quero" ? "quero" : r.name);
@@ -55,6 +58,7 @@ export default function App() {
   const ready = useStore((s) => s.ready);
   const onboardingDone = useStore((s) => s.s.onboardingDone || s.s.games.length > 0 || s.s.matches.length > 0);
   const route = useRoute();
+  useNfcLink();
   useEffect(() => { document.querySelector("main")?.scrollTo?.(0, 0); window.scrollTo(0, 0); }, [route.name, (route as { id?: string }).id]);
 
   if (!ready) return <Splash />;
@@ -91,6 +95,7 @@ function Screen({ route }: { route: Route }) {
     case "conta": return <ContaScreen />;
     case "atelie": return <AtelieScreen />;
     case "admin": return <AdminScreen />;
+    case "nfc": return <NfcScreen />;
   }
 }
 

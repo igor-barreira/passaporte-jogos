@@ -139,3 +139,8 @@ A turma é para grupos pequenos (cerca de 10 pessoas). Cada pessoa tem a própri
 - Admin: `#/admin` (Admin.tsx) lista todas as contas (perfis + usuarios), inclusive as sem @, com e-mail e código. Quem é admin: `ADMIN_HASHES` em cloud/config.ts **e** `isAdmin()` em firestore.rules, os dois com o SHA-256 do e-mail em minúsculas (o e-mail não fica no repositório público). A regra exige e-mail verificado; o Google já vem verificado. Link aparece no Perfil e na barra lateral só para o admin.
 - Testado no emulador (scratchpad nick.py): 24 checagens ok. Depois de mexer nas regras, publicar no console do Firebase.
 - O @ aparece pequeno ao lado do nome no Início e no Perfil; trocar o @ fica no Perfil (linha "Meu @usuário" ou tocando no @), numa folha com o `UsuarioCard startEdit`.
+
+## Tags NFC nos jogos (30/12/2026)
+- Tag = link `https://igor-barreira.github.io/passaporte-jogos/#/nfc/<jogo>` (nome do jogo sem acento, com hífen: `gameSlug` em lib/nfc.ts). Abrir o link guarda o pedido por 10 min, volta para `#/` e abre o registro de partida com o jogo (espera até 8 s a coleção chegar da nuvem; se o jogo está só no catálogo, entra na coleção; se não existe, avisa).
+- Página `#/nfc` (Configurações > Tags NFC dos jogos): link de cada jogo com Copiar, Testar e, no Chrome do Android, Gravar direto (Web NFC). No iPhone o Igor grava com o app NFC Tool (Write NFC > Add New > Web Link).
+- Renomear o jogo muda o link: a tag antiga deixa de achar o jogo.

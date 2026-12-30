@@ -12,7 +12,7 @@ import { loadBackup, storageEstimate } from "../lib/db";
 import { emptyState } from "../lib/migrate";
 import type { State } from "../lib/types";
 import { appVersion, checkForUpdate, hardUpdate } from "../lib/pwa";
-import { ArrowDownToLine } from "lucide-react";
+import { ArrowDownToLine, Nfc } from "lucide-react";
 
 export function SettingsScreen() {
   const s = useStore((x) => x.s);
@@ -68,6 +68,9 @@ export function SettingsScreen() {
       <SectionTitle>Aparelho</SectionTitle>
       <div className="card divide-y divide-line">
         <UpdateRow />
+        <Row icon={<Nfc size={20} />} title="Tags NFC dos jogos" text="Cole uma tag na caixa: ao encostar o celular, o registro de partida abre com o jogo escolhido.">
+          <a className="btn btn-outline" href="#/nfc">Configurar</a>
+        </Row>
         <Row icon={<HardDrive size={20} />} title="Espaço usado" text={usage ? `${(usage.used / 1048576).toFixed(1)} MB de ${(usage.quota / 1073741824).toFixed(1)} GB disponíveis. As fotos ficam reduzidas para ocupar pouco.${persisted === false && !syncOn ? " Atenção: o navegador pode apagar dados de sites pouco usados. Instale o app, ligue a sincronização ou exporte backups." : ""}` : "—"} />
         <Row icon={<RefreshCw size={20} />} title="Começar do zero" text={cloudOn ? "Apaga tudo deste aparelho e da sua conta na nuvem. As partidas que você enviou continuam no passaporte dos amigos. Exporte um backup antes." : syncOn ? "Apaga tudo deste aparelho E dos outros aparelhos sincronizados. Exporte um backup antes." : "Apaga tudo deste aparelho. Exporte um backup antes."}>
           <ConfirmButton label="Apagar tudo" confirmLabel="Sim, apagar tudo" onConfirm={async () => {
